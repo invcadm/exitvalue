@@ -67,7 +67,7 @@ Every number is recomputed from the same snapshot. No pre-baked risk results.
 ## Quickstart
 
 ```bash
-git clone https://github.com/invincibleadm-stack/exitvalue.git
+git clone https://github.com/invcadm/exitvalue.git
 cd exitvalue
 npm install
 npm run dev
