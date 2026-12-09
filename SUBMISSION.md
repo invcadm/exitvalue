@@ -2,7 +2,7 @@
 
 **Track:** Trading & Financial Markets — Long Tail hackathon (CoinGecko API × Superteam)
 **Repo:** https://github.com/invcadm/exitvalue
-**Video:** [70-second captioned walkthrough](https://github.com/invcadm/exitvalue/releases/download/v1.0.0/exitvalue-demo.mp4) — 1080p, 70.6s, no voiceover
+**Video:** not stored in this repository — add a public YouTube/Loom/X link before submitting. The MP4 is kept out of git to avoid a large binary history.
 **Demo:** local snapshot mode; no API key and no network required
 **Team:** [@invcadm](https://github.com/invcadm)
 
@@ -95,7 +95,7 @@ ENABLE_LIVE_INGEST=1
 HELIUS_RPC_URL=...
 ```
 
-## Video chapters
+## Demo flow (for recording)
 
 | Time | Scene | Caption |
 | --- | --- | --- |
@@ -123,7 +123,7 @@ HELIUS_RPC_URL=...
 
 - [x] Public repo with MIT license
 - [x] Snapshot demo runs without a key
-- [x] 70-second captioned video committed
+- [ ] Public 70-second video link added (YouTube/Loom/X)
 - [x] README: problem, quickstart, architecture, screenshots, validation, limits
 - [x] `npm test` / `npm run validate` / `npm run build` pass
 - [x] No `.env`, database, probe or reference captures tracked
