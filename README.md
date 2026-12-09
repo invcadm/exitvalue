@@ -10,7 +10,7 @@
     <img alt="CoinGecko Onchain" src="https://img.shields.io/badge/data-CoinGecko%20Onchain-8DC63F?style=flat-square" />
     <img alt="Solana" src="https://img.shields.io/badge/chain-Solana-0B1220?style=flat-square&logo=solana&logoColor=14F195" />
     <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-FF5A1F?style=flat-square" />
-    <a href="docs/video/exitvalue-demo.mp4"><img alt="Watch the 70-second demo" src="https://img.shields.io/badge/demo-70--second%20walkthrough-1B4DFF?style=flat-square" /></a>
+    <a href="https://github.com/invcadm/exitvalue/releases/download/v1.0.0/exitvalue-demo.mp4"><img alt="Watch the 70-second demo" src="https://img.shields.io/badge/demo-70--second%20walkthrough-1B4DFF?style=flat-square" /></a>
   </p>
   <p><sub>Built for the Trading &amp; Financial Markets track of the Long Tail hackathon.</sub></p>
 </div>
@@ -45,7 +45,7 @@ Every number is recomputed from the same snapshot. No pre-baked risk results.
 ## See it
 
 <div align="center">
-  <a href="docs/video/exitvalue-demo.mp4"><img src="docs/video/poster.png" alt="Watch the 70-second ExitValue demo" width="86%" /></a>
+  <a href="https://github.com/invcadm/exitvalue/releases/download/v1.0.0/exitvalue-demo.mp4"><img src="docs/video/poster.png" alt="Watch the 70-second ExitValue demo" width="86%" /></a>
   <p><sub><strong>▶ Watch the 70-second demo</strong> — captioned, 1080p, no voiceover.</sub></p>
 </div>
 

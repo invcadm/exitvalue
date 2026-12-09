@@ -1,6 +1,6 @@
 # ExitValue — 70-second demo video
 
-**File:** [`docs/video/exitvalue-demo.mp4`](docs/video/exitvalue-demo.mp4)
+**File:** [GitHub release MP4](https://github.com/invcadm/exitvalue/releases/download/v1.0.0/exitvalue-demo.mp4) · [repo copy](docs/video/exitvalue-demo.mp4)
 **Poster:** [`docs/video/poster.png`](docs/video/poster.png)
 **Format:** 1920×1080 · 30 fps · H.264 · 70.6 s · no voiceover
 **Style:** captioned product walkthrough, motion from zoom/pan over 1080p captures

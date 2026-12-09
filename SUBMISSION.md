@@ -2,7 +2,7 @@
 
 **Track:** Trading & Financial Markets — Long Tail hackathon (CoinGecko API × Superteam)
 **Repo:** https://github.com/invcadm/exitvalue
-**Video:** [70-second captioned walkthrough](docs/video/exitvalue-demo.mp4) — 1080p, 70.6s, no voiceover
+**Video:** [70-second captioned walkthrough](https://github.com/invcadm/exitvalue/releases/download/v1.0.0/exitvalue-demo.mp4) — 1080p, 70.6s, no voiceover
 **Demo:** local snapshot mode; no API key and no network required
 **Team:** [@invcadm](https://github.com/invcadm)
 
