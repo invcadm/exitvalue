@@ -58,7 +58,7 @@ export function SiteHeader({
             {mode === "live" ? "Live ready" : "Snapshot"}
           </span>
           <span className="hidden font-mono text-[10px] text-faint xl:inline">
-            {fmtTime(generatedAt)}
+            snapshot {fmtTime(generatedAt)}
           </span>
           <WalletButton compact />
         </div>
