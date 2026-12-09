@@ -93,7 +93,7 @@ Point at the green **Signature verified** and the decision log entry.
 ## Backup plans
 
 - **No wallet extension:** use the memo page's Markdown/JSON export and show the verification test:
-  `npx tsx .probe/sign-test.ts` (generates an ephemeral keypair, signs, verifies, and shows the tamper rejection). Do not claim it is Phantom.
+  `npx tsx scripts/demo-sign.ts atlas-dao` (generates an ephemeral keypair, signs, verifies, and shows the tamper rejection). Do not claim it is Phantom.
 - **No network / no key:** the app runs on the committed snapshot by default. The demo never needs a key.
 - **Live wallet is slow:** use the preset **Top BONK holder**; it is a real public wallet snapshot with 10/10 RPC reconciliation.
 - **Jupiter rate limit:** the validation panel uses recorded quotes; it does not need live Jupiter during the demo.
