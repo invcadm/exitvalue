@@ -185,36 +185,53 @@ export function DataQualityCard({ report }: { report: RiskReport }) {
   );
   const unique = [...new Set(report.warnings)];
   return (
-    <Panel className="p-4">
-      <div className="flex items-center justify-between">
-        <p className="label">Data quality</p>
-        <Link href={`/t/${report.treasuryId}/validation`} className="flex items-center gap-1 font-mono text-[9px] text-orange">
-          validation <ArrowUpRight className="size-3" />
-        </Link>
-      </div>
-      {unique.length === 0 && flags.length === 0 ? (
-        <div className="mt-4 flex items-center gap-2 rounded border border-green/30 bg-green/5 px-3 py-2">
-          <span className="size-1.5 rounded-full bg-green" />
-          <p className="text-[11px] text-green">No unresolved data-quality flags.</p>
-        </div>
-      ) : (
-        <div className="mt-3 space-y-2">
-          {unique.slice(0, 4).map((w) => (
-            <div key={w} className="flex gap-2 text-[11px] leading-relaxed text-muted">
-              <TriangleAlert className="mt-0.5 size-3 shrink-0 text-amber" />
-              <span>{w}</span>
+    <Panel className="p-4 sm:p-5">
+      <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+        <div>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="label">Data quality</p>
+              <p className="mt-1 text-[12px] text-muted">
+                What the model could not resolve, stated instead of hidden.
+              </p>
             </div>
-          ))}
-          <div className="flex flex-wrap gap-1 pt-1">
-            {flags.slice(0, 8).map((f) => (
+            <Link href={`/t/${report.treasuryId}/validation`} className="flex items-center gap-1 font-mono text-[9px] text-accent hover:underline">
+              validation <ArrowUpRight className="size-3" />
+            </Link>
+          </div>
+          {unique.length === 0 && flags.length === 0 ? (
+            <div className="mt-4 flex items-center gap-2 rounded border border-green/30 bg-green/5 px-3 py-2">
+              <span className="size-1.5 rounded-full bg-green" />
+              <p className="text-[11px] text-green">No unresolved data-quality flags.</p>
+            </div>
+          ) : (
+            <div className="mt-3 space-y-2">
+              {unique.slice(0, 6).map((w) => (
+                <div key={w} className="flex gap-2 text-[11px] leading-relaxed text-muted">
+                  <TriangleAlert className="mt-0.5 size-3 shrink-0 text-amber" />
+                  <span>{w}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="border-t border-line pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+          <p className="label">Token flags</p>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {flags.slice(0, 14).map((f) => (
               <Flag key={`${f.symbol}-${f.flag}`} tone={f.flag.includes("fallback") ? "amber" : "neutral"}>
                 {f.symbol} · {f.flag}
               </Flag>
             ))}
-            {flags.length > 8 ? <Flag>+{flags.length - 8} more</Flag> : null}
+            {flags.length > 14 ? <Flag>+{flags.length - 14} more</Flag> : null}
+            {flags.length === 0 ? <Flag tone="green">No token-level flags</Flag> : null}
           </div>
+          <p className="mt-3 text-[10px] leading-relaxed text-faint">
+            Reserve fallback means the tape was too thin for a calibrated depth. A pool-share flag
+            means the position is large relative to that pool. Neither is hidden from the verdict.
+          </p>
         </div>
-      )}
+      </div>
     </Panel>
   );
 }

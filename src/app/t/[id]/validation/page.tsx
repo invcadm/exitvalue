@@ -267,7 +267,7 @@ export default function ValidationPage() {
           <p className="mt-1 text-[11px] text-muted">
             The snapshot is committed. The tests and validation runner are part of the repo.
           </p>
-          <pre className="mt-3 overflow-x-auto rounded border border-line bg-bg p-3 font-mono text-[10px] leading-relaxed text-muted">
+          <pre className="dark-code mt-3 overflow-x-auto rounded-lg border border-ink p-3 font-mono text-[10px] leading-relaxed">
 {`npm install
 npm test
 npm run validate

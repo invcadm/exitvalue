@@ -327,6 +327,7 @@ This fetches wallet balances, pools, 7-day tape, 90-day candles, holders and liv
 - **Data by [CoinGecko](https://www.coingecko.com/en/api)** — Onchain API and market chart data.
 - **Built on [Solana](https://solana.com)** — wallet signing, RPC reconciliation, Jupiter validation.
 - Charts by [Recharts](https://recharts.org); icons by [Lucide](https://lucide.dev).
+- Visual direction: light editorial finance interface with floating asset cards, inspired by [Draw](https://draw-fin.vercel.app/). No code or data from Draw is used.
 - The Atlas DAO/AUR token is synthetic demo data. Every other token, pool, balance and quote is a recorded CoinGecko/RPC snapshot.
 
 ## License

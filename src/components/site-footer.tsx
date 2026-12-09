@@ -3,20 +3,20 @@ import { LogoMark } from "@/components/logo";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-20 border-t border-line">
-      <div className="mx-auto grid w-full max-w-[1480px] gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr]">
+    <footer className="mt-24 border-t border-line bg-[#fbfcff]">
+      <div className="mx-auto grid w-full max-w-[1280px] gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-2.5">
-            <LogoMark className="size-6 text-orange" />
-            <span className="font-mono text-[11px] tracking-[0.18em]">EXITVALUE</span>
+            <LogoMark className="size-6 text-ink" />
+            <span className="font-display text-[15px] font-semibold tracking-[-0.03em]">ExitValue</span>
           </div>
-          <p className="mt-4 max-w-md font-display text-2xl leading-[1.15] tracking-[-0.04em]">
+          <p className="mt-5 max-w-md font-display text-[26px] leading-[1.1] tracking-[-0.045em]">
             Your treasury screen says
             <span className="text-muted"> marked value.</span>
             <br />
-            The market only pays for what it can absorb.
+            <span className="italic font-normal text-muted">The market pays for what it can absorb.</span>
           </p>
-          <p className="mt-4 max-w-sm text-[12px] leading-relaxed text-faint">
+          <p className="mt-5 max-w-sm text-[12px] leading-relaxed text-faint">
             Read-only risk estimates. No transactions, no custody, no funds moved.
             Not investment advice. Values are model outputs, not executable quotes.
           </p>
@@ -77,7 +77,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-line">
-        <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-2 px-4 py-4 font-mono text-[9px] uppercase tracking-[0.12em] text-faint sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-2 px-4 py-5 font-mono text-[9px] uppercase tracking-[0.1em] text-faint sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <span>CoinGecko Onchain API · Solana RPC · Jupiter validation</span>
           <span>Read + sign only · No keys in the client</span>
         </div>

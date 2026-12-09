@@ -41,9 +41,9 @@ export default async function TreasuryLayout({
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1480px] px-4 sm:px-6">
+    <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6">
       <TreasuryHeader treasury={treasury} />
-      <div className="sticky top-14 z-30 -mx-4 border-b border-line bg-bg/95 px-4 sm:-mx-6 sm:px-6">
+      <div className="sticky top-16 z-30 -mx-4 border-b border-line bg-white/95 px-4 backdrop-blur-md sm:-mx-6 sm:px-6">
         <div className="flex items-center justify-between gap-3">
           <TreasuryTabs id={treasury.id} />
           <AssumptionsDrawer

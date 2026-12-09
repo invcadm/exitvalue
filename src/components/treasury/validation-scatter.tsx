@@ -16,7 +16,7 @@ import { fmtBps, fmtUsd } from "@/lib/format";
 import type { ValidationQuote } from "@/lib/types";
 
 const TOKEN_COLORS: Record<string, string> = {
-  SOL: "var(--cyan)",
+  SOL: "var(--accent)",
   WIF: "var(--green)",
   TRUMP: "var(--amber)",
 };

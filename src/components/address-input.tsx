@@ -23,10 +23,10 @@ export function AddressInput() {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-lg border border-line bg-panel p-3">
+    <form onSubmit={submit} className="rounded-xl border border-line bg-white p-3 shadow-[0_1px_2px_rgba(11,13,18,0.04)]">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          <Radio className="ml-1 size-3.5 shrink-0 text-green" />
+          <Radio className="ml-1 size-3.5 shrink-0 text-accent" />
           <input
             value={address}
             onChange={(e) => setAddress(e.target.value)}
@@ -36,7 +36,7 @@ export function AddressInput() {
             spellCheck={false}
           />
         </div>
-        <button type="submit" disabled={loading} className="btn h-9 shrink-0 gap-1.5 px-3 text-[11px]">
+        <button type="submit" disabled={loading} className="btn-primary h-9 shrink-0 gap-1.5 px-3 text-[11px]">
           <Search className="size-3.5" />
           {loading ? "Loading…" : "Load wallet"}
         </button>

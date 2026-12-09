@@ -87,7 +87,7 @@ export default async function MemoPage({
               <span className="font-mono text-[9px] text-faint">{memo.split("\n").length} lines</span>
             </div>
           </div>
-          <pre className="max-h-[720px] overflow-auto whitespace-pre-wrap break-words bg-[#070a09] p-4 font-mono text-[10px] leading-[1.75] text-muted sm:p-5">
+          <pre className="dark-code max-h-[720px] overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-[10px] leading-[1.75] sm:p-5">
             {memo}
           </pre>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3">

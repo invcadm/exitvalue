@@ -62,9 +62,9 @@ export default async function TreasuryDashboard({
   return (
     <div className="space-y-4">
       {/* hero */}
-      <section className="grid overflow-hidden rounded-xl border border-line bg-panel lg:grid-cols-[1.35fr_0.65fr]">
+      <section className="grid overflow-hidden rounded-xl border border-line border-t-2 border-t-accent bg-panel shadow-[0_1px_2px_rgba(11,13,18,0.04),0_8px_24px_-12px_rgba(11,13,18,0.12)] lg:grid-cols-[1.35fr_0.65fr]">
         <div className="relative border-b border-line p-5 sm:p-6 lg:border-b-0 lg:border-r">
-          <div className="pointer-events-none absolute inset-0 grid-lines opacity-25" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(27,77,255,0.07),transparent_55%)]" />
           <div className="relative">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="eyebrow">Marked vs realizable</p>
@@ -263,9 +263,10 @@ export default async function TreasuryDashboard({
           <RunwayCard report={report} />
           <CostCard report={report} />
           <AssumptionsCard report={report} />
-          <DataQualityCard report={report} />
         </aside>
       </div>
+
+      <DataQualityCard report={report} />
     </div>
   );
 }

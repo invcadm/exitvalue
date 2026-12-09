@@ -26,3 +26,7 @@ data/*.db-wal
 /tsconfig.tsbuildinfo
 .DS_Store
 *.pem
+
+# local reference-site captures (not redistributed)
+docs/reference/
+

@@ -61,10 +61,11 @@ export function AssumptionsDrawer({
       <button
         type="button"
         onClick={() => setOpen(true)}
+        aria-label="Open assumptions"
         className="btn h-8 shrink-0 gap-2 px-2.5 font-mono text-[9px] uppercase tracking-[0.1em]"
       >
         <SlidersHorizontal className="size-3" />
-        {fmtPctRaw(p, 0)} cap
+        <span className="hidden sm:inline">{fmtPctRaw(p, 0)} cap</span>
       </button>
 
       {open ? (

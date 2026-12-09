@@ -15,7 +15,7 @@ export function TreasuryTabs({ id }: { id: string }) {
   const pathname = usePathname();
   const base = `/t/${id}`;
   return (
-    <nav className="flex min-w-0 items-center gap-0.5 overflow-x-auto" aria-label="Treasury sections">
+    <nav className="no-scrollbar flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto" aria-label="Treasury sections">
       {TABS.map((tab) => {
         const href = `${base}${tab.href}`;
         const active = tab.href === "" ? pathname === base : pathname.startsWith(href);

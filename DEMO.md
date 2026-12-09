@@ -1,6 +1,6 @@
 # ExitValue — 3-minute demo script
 
-**Target length:** 2:50. **Format:** 1440×900 browser capture, dark mode, no bookmarks bar.
+**Target length:** 2:50. **Format:** 1440×900 browser capture, light mode, no bookmarks bar.
 **Pre-flight:** `npm run dev`; open `http://localhost:3000`; have Phantom installed and a funded/empty wallet connected (signing a message costs nothing).
 
 ---
@@ -12,7 +12,7 @@
 **Say:**
 > "Your treasury screen says $12.4 million. The market says you can exit about $1.05 million today. ExitValue shows both numbers, and then makes you defend the difference."
 
-Point at the two hero numbers: marked `$12.40M`, realizable `$1.05M`, and the `62% AUR / 38% of pool / 71% top-40` tags.
+Point at the floating 1-day exit card (`$1.05M`), the AUR card (`$7.69M`), the own-pool-share card (`38.1%`), and the red verdict card.
 
 ---
 

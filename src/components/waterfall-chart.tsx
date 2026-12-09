@@ -89,7 +89,7 @@ export function WaterfallChart({ steps, height = 280 }: { steps: WaterfallStep[]
             axisLine={false}
             width={136}
           />
-          <Tooltip content={<TooltipContent />} cursor={{ fill: "rgba(237,241,233,0.035)" }} />
+          <Tooltip content={<TooltipContent />} cursor={{ fill: "rgba(11,13,18,0.035)" }} />
           <Bar dataKey="base" stackId="a" fill="transparent" isAnimationActive={false} />
           <Bar dataKey="delta" stackId="a" isAnimationActive={false} radius={[0, 2, 2, 0]}>
             {data.map((row) => (

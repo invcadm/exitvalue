@@ -18,7 +18,7 @@ export function WalletButton({ compact = false }: { compact?: boolean }) {
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="btn h-8 gap-2 border-green/30 bg-green/5 px-2.5 font-mono text-[10px] text-green"
+          className="flex h-8 items-center gap-2 rounded-full border border-line bg-white px-3 font-mono text-[10px] text-muted transition-colors hover:border-line2"
           title={`${providerName ?? "Wallet"} connected. Click to disconnect.`}
         >
           <span className="size-1.5 rounded-full bg-green pulse-dot" />
@@ -51,7 +51,7 @@ export function WalletButton({ compact = false }: { compact?: boolean }) {
         type="button"
         onClick={() => void connect()}
         disabled={connecting}
-        className={compact ? "btn h-8 px-2.5 text-[11px]" : "btn h-9 px-3 text-[11px]"}
+        className={`btn-primary ${compact ? "h-8 px-3 text-[11px]" : "h-10 px-4 text-[12px]"}`}
         title={error ?? "Connect Phantom, Solflare or Backpack"}
       >
         <Wallet className="size-3.5" />

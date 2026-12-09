@@ -281,7 +281,7 @@ export function LiquidityMap({
                       </div>
                     </div>
                     <div className="relative mt-2">
-                      <MiniBar value={p.reserveUsd} max={maxReserve} tone="muted" height={7} />
+                      <MiniBar value={p.reserveUsd} max={maxReserve} tone="pale" height={7} />
                       <div
                         className="absolute top-1/2 h-3 w-px -translate-y-1/2 bg-orange"
                         style={{ left: `${Math.min(100, (cap5Pool / maxReserve) * 100)}%` }}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo, IBM_Plex_Mono } from "next/font/google";
+import { Inter, IBM_Plex_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -7,9 +7,9 @@ import { isFixtureMode } from "@/lib/coingecko";
 import { demoMeta } from "@/lib/fixtures";
 import "./globals.css";
 
-const archivo = Archivo({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-archivo",
+  variable: "--font-inter",
   display: "swap",
   weight: ["400", "500", "600", "700"],
 });
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "ExitValue — marked value vs exit value",
     description:
-      "Your treasury screen says $12.4M. The market says you can exit $1.1M today. ExitValue shows both.",
+      "Your treasury screen says $12.4M. The market says you can exit $1.05M today. ExitValue shows both.",
     type: "website",
   },
   icons: {
@@ -45,11 +45,11 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const mode = isFixtureMode() ? "fixture" : "live";
   return (
-    <html lang="en" className={`${archivo.variable} ${plexMono.variable}`}>
+    <html lang="en" className={`${inter.variable} ${plexMono.variable}`}>
       <body>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded focus:bg-orange focus:px-3 focus:py-2 focus:font-mono focus:text-xs focus:text-bg"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:font-mono focus:text-xs focus:text-white"
         >
           Skip to content
         </a>

@@ -157,7 +157,7 @@ export function MiniBar({
 }: {
   value: number;
   max: number;
-  tone?: "orange" | "green" | "amber" | "red" | "muted";
+  tone?: "orange" | "green" | "amber" | "red" | "muted" | "pale";
   height?: number;
 }) {
   const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
@@ -167,6 +167,7 @@ export function MiniBar({
     amber: "bg-amber",
     red: "bg-red",
     muted: "bg-faint",
+    pale: "bg-[#dbe4ff]",
   }[tone];
   return (
     <div className="w-full overflow-hidden rounded-full bg-line/70" style={{ height }}>
