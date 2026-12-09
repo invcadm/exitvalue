@@ -28,7 +28,6 @@ import {
 import { mulberry32, quantile } from "./calibrate";
 
 export const HORIZONS = [1, 3, 7, 30] as const;
-const RUNWAY_CAP = 36;
 const INF_DAYS = 9_999;
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
@@ -161,7 +160,9 @@ function tokenExit(
   return {
     horizonDays,
     requestedUsd: holding.valueUsd,
-    capacityUsd: capacity,
+    // The amount actually sold in this horizon. `capacity` above is the policy
+    // ceiling; returning it as capacity leaked unused cap into the waterfall.
+    capacityUsd: target,
     realizableUsd: realizable,
     haircutUsd: haircut,
     haircutPct: sold > 0 ? haircut / sold : 0,
@@ -171,7 +172,7 @@ function tokenExit(
     fixedUsd,
     fullyExitable: holding.valueUsd <= capacity + 1e-6,
     legs,
-    tokenCapacity: { [holding.mint]: capacity },
+    tokenCapacity: { [holding.mint]: target },
   };
 }
 
@@ -306,6 +307,7 @@ function computeVar(holdings: Holding[], markedUsd: number, confidence = 0.95): 
     return {
       windowDays: n,
       observations: n,
+      available: false,
       confidence,
       var95Pct: 0,
       cvar95Pct: 0,
@@ -373,6 +375,7 @@ function computeVar(holdings: Holding[], markedUsd: number, confidence = 0.95): 
   return {
     windowDays: n,
     observations: n,
+    available: true,
     confidence,
     var95Pct: varPct,
     cvar95Pct: cvarPct,
@@ -484,11 +487,13 @@ function deterministicRunway(
   initialRisky: number,
   stableUsd: number,
   burnUsd: number,
+  capMonths: number,
 ): number {
-  if (!(burnUsd > 0)) return RUNWAY_CAP;
+  const cap = Math.max(1, Math.round(capMonths));
+  if (!(burnUsd > 0)) return cap;
   let cash = stableUsd;
   let risky = initialRisky;
-  for (let month = 1; month <= RUNWAY_CAP; month++) {
+  for (let month = 1; month <= cap; month++) {
     if (cash >= burnUsd) {
       cash -= burnUsd;
       continue;
@@ -496,12 +501,12 @@ function deterministicRunway(
     const need = burnUsd - cash;
     const sale = saleForNeed(curve, need, risky);
     if (sale.netUsd + 1e-6 < need) {
-      return Math.min(RUNWAY_CAP, month - 1 + cash / burnUsd);
+      return Math.min(cap, month - 1 + cash / burnUsd);
     }
     cash = 0;
     risky = Math.max(0, risky - sale.notionalUsd);
   }
-  return RUNWAY_CAP;
+  return cap;
 }
 
 function bootstrapRunway(
@@ -511,29 +516,45 @@ function bootstrapRunway(
   burnUsd: number,
   holdings: Holding[],
   paths: number,
+  blockDays: number,
+  capMonths: number,
 ): { p10: number; p50: number; p90: number; fan: RunwayFanPoint[]; paths: number } {
+  const cap = Math.max(1, Math.round(capMonths));
   const risky = holdings.filter(
     (h) => h.token.category !== "stable" && h.valueUsd > 0,
   );
   const initialValues = risky.map((h) => h.valueUsd);
   const { returns } = alignedReturns(holdings, 91);
   const n = Math.max(1, returns[risky[0]?.mint ?? ""]?.length ?? 0);
-  const block = 5;
+  const block = Math.max(1, Math.min(Math.round(clamp(blockDays, 1, 30)), n));
   const starts = Math.max(1, n - block);
   const rng = mulberry32(0xe717a1);
   const months: number[] = [];
-  const fanRaw: number[][] = Array.from({ length: RUNWAY_CAP + 1 }, () => []);
+  const fanRaw: number[][] = Array.from({ length: cap + 1 }, () => []);
 
-  dict: for (let p = 0; p < paths; p++) {
+  for (let p = 0; p < paths; p++) {
     const values = [...initialValues];
     let cash = stableUsd;
-    let runway = RUNWAY_CAP;
+    let runway = cap;
+    let failed = false;
+    const monthly = new Array<number>(cap + 1).fill(0);
+    monthly[0] = cash + sum(values);
 
-    for (let month = 1; month <= RUNWAY_CAP; month++) {
-      // 30 daily draws in six 5-day blocks, preserving cross-token correlation.
-      for (let b = 0; b < 6; b++) {
+    for (let month = 1; month <= cap; month++) {
+      if (failed) {
+        // Dead paths must remain in the denominator; otherwise the fan is
+        // survivorship-biased toward paths that happened to last longer.
+        monthly[month] = 0;
+        continue;
+      }
+
+      // Exactly 30 daily draws per month, in blocks that preserve cross-token
+      // correlation. blockDays=5 -> 6 blocks; blockDays=30 -> 1 block.
+      const blocksPerMonth = Math.ceil(30 / block);
+      for (let b = 0; b < blocksPerMonth; b++) {
         const start = Math.floor(rng() * starts);
-        for (let d = 0; d < block; d++) {
+        const daysInBlock = Math.min(block, 30 - b * block);
+        for (let d = 0; d < daysInBlock; d++) {
           const idx = start + d;
           for (let t = 0; t < risky.length; t++) {
             const r = returns[risky[t].mint]?.[idx] ?? 0;
@@ -542,34 +563,35 @@ function bootstrapRunway(
         }
       }
       let riskyValue = sum(values);
-      if (!(burnUsd > 0)) {
-        runway = RUNWAY_CAP;
-        break;
-      }
-      if (cash >= burnUsd) {
-        cash -= burnUsd;
-      } else {
-        const need = burnUsd - cash;
-        const sale = saleForNeed(curve, need, riskyValue);
-        if (sale.netUsd + 1e-6 < need) {
-          runway = Math.min(RUNWAY_CAP, month - 1 + cash / burnUsd);
-          fanRaw[month].push(cash + riskyValue);
-          months.push(runway);
-          continue dict;
+      if (burnUsd > 0) {
+        if (cash >= burnUsd) {
+          cash -= burnUsd;
+        } else {
+          const need = burnUsd - cash;
+          const sale = saleForNeed(curve, need, riskyValue);
+          if (sale.netUsd + 1e-6 < need) {
+            runway = Math.min(cap, month - 1 + cash / burnUsd);
+            monthly[month] = cash + riskyValue;
+            failed = true;
+            continue;
+          }
+          cash = 0;
+          const soldFraction =
+            riskyValue > 0 ? clamp(sale.notionalUsd / riskyValue, 0, 1) : 0;
+          for (let t = 0; t < values.length; t++) values[t] *= 1 - soldFraction;
+          riskyValue = sum(values);
         }
-        cash = 0;
-        const soldFraction = riskyValue > 0 ? clamp(sale.notionalUsd / riskyValue, 0, 1) : 0;
-        for (let t = 0; t < values.length; t++) values[t] *= 1 - soldFraction;
-        riskyValue = sum(values);
       }
-      fanRaw[month].push(cash + riskyValue);
+      monthly[month] = cash + riskyValue;
     }
+
     months.push(runway);
+    for (let m = 0; m <= cap; m++) fanRaw[m].push(monthly[m]);
   }
 
   const sorted = [...months].sort((a, b) => a - b);
   const fan: RunwayFanPoint[] = [];
-  for (let m = 0; m <= RUNWAY_CAP; m++) {
+  for (let m = 0; m <= cap; m++) {
     if (!fanRaw[m].length) continue;
     fan.push({
       month: m,
@@ -600,8 +622,23 @@ function computeRunway(
     holdings.filter((h) => h.token.category !== "stable").map((h) => h.valueUsd),
   );
   const { points, initialRisky } = liquidationCurve(holdings, assumptions);
-  const deterministic = deterministicRunway(points, initialRisky, stableUsd, burnUsd);
-  const boot = bootstrapRunway(points, initialRisky, stableUsd, burnUsd, holdings, paths);
+  const deterministic = deterministicRunway(
+    points,
+    initialRisky,
+    stableUsd,
+    burnUsd,
+    assumptions.runwayMonths,
+  );
+  const boot = bootstrapRunway(
+    points,
+    initialRisky,
+    stableUsd,
+    burnUsd,
+    holdings,
+    paths,
+    assumptions.bootstrapBlockDays,
+    assumptions.runwayMonths,
+  );
   return {
     burnUsd,
     stableUsd,
@@ -612,7 +649,7 @@ function computeRunway(
     monthsDeterministic: deterministic,
     fan: boot.fan,
     paths: boot.paths,
-    note: `Historical daily closes; 5-day block bootstrap; ${paths.toLocaleString()} paths; 36-month cap.`,
+    note: `Historical daily closes; ${assumptions.bootstrapBlockDays}-day block bootstrap; ${paths.toLocaleString()} paths; ${assumptions.runwayMonths}-month cap.`,
   };
 }
 
@@ -626,6 +663,21 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
   runwayMonths: 36,
 };
 
+/** Clamp every assumption at the model boundary. URL/DB input is untrusted. */
+export function normalizeAssumptions(input: Assumptions): Assumptions {
+  const finite = (value: number, fallback: number) =>
+    Number.isFinite(value) ? value : fallback;
+  return {
+    participationPct: clamp(finite(input.participationPct, 5), 0.1, 100),
+    priorityBps: clamp(finite(input.priorityBps, 5), 0, 1_000),
+    fixedTxCostUsd: clamp(finite(input.fixedTxCostUsd, 0.05), 0, 1_000),
+    varConfidence: clamp(finite(input.varConfidence, 0.95), 0.5, 0.999),
+    bootstrapPaths: Math.round(clamp(finite(input.bootstrapPaths, 3_000), 500, 3_000)),
+    bootstrapBlockDays: Math.round(clamp(finite(input.bootstrapBlockDays, 5), 1, 30)),
+    runwayMonths: Math.round(clamp(finite(input.runwayMonths, 36), 1, 120)),
+  };
+}
+
 /* --------------------------------- verdict -------------------------------- */
 
 function verdictFor(
@@ -633,6 +685,7 @@ function verdictFor(
   burnUsd: number,
   concentration: ConcentrationResult,
   varPct: number,
+  varAvailable: boolean,
   validationErrorBps: number | null,
 ): Verdict {
   const rules: VerdictRule[] = [
@@ -649,7 +702,7 @@ function verdictFor(
       id: "concentration",
       level: "red",
       pass: !(concentration.topLongtailPct > 50 && concentration.topPoolSharePct > 25),
-      available: concentration.topLongtailSymbol !== "—",
+      available: true,
       label: "Largest long-tail token below 50% and 25% of its main pool",
       detail:
         concentration.topLongtailSymbol === "—"
@@ -662,12 +715,14 @@ function verdictFor(
     },
     {
       id: "var",
-      level: "red",
-      pass: varPct <= 0.05,
-      available: true,
+      level: varAvailable ? "red" : "amber",
+      pass: varAvailable ? varPct <= 0.05 : false,
+      available: varAvailable,
       label: "1-day VaR95 at or below 5% of the treasury",
-      detail: `Historical 1-day VaR95 is ${(varPct * 100).toFixed(1)}% of marked value.`,
-      inputs: { var95Pct: varPct },
+      detail: varAvailable
+        ? `Historical 1-day VaR95 is ${(varPct * 100).toFixed(1)}% of marked value.`
+        : "Not enough aligned daily history for a VaR estimate.",
+      inputs: { var95Pct: varPct, available: varAvailable },
     },
     {
       id: "liquidity-3m",
@@ -682,14 +737,17 @@ function verdictFor(
       id: "holders",
       level: "amber",
       pass:
-        !concentration.top40Known ||
-        concentration.top40HolderPct <= 60 ||
-        concentration.top40TokenSymbol === "—",
-      available: concentration.top40Known,
+        concentration.topLongtailSymbol === "—" ||
+        (concentration.top40Known && concentration.top40HolderPct <= 60),
+      available:
+        concentration.topLongtailSymbol === "—" || concentration.top40Known,
       label: "Top-40 holders below 60%",
-      detail: concentration.top40Known
-        ? `${concentration.top40TokenSymbol} top-40 holders own ${concentration.top40HolderPct.toFixed(1)}%.`
-        : "No holder data for the largest long-tail token.",
+      detail:
+        concentration.topLongtailSymbol === "—"
+          ? "No long-tail token in the treasury; holder concentration is not applicable."
+          : concentration.top40Known
+            ? `${concentration.top40TokenSymbol} top-40 holders own ${concentration.top40HolderPct.toFixed(1)}%.`
+            : "No holder data for the largest long-tail token.",
       inputs: { top40HolderPct: concentration.top40HolderPct },
     },
     {
@@ -708,7 +766,10 @@ function verdictFor(
 
   const failedRed = rules.find((r) => r.level === "red" && !r.pass);
   const failedAmber = rules.find((r) => r.level === "amber" && !r.pass);
-  const level = failedRed ? "red" : failedAmber ? "amber" : "green";
+  const unchecked = rules.filter((r) => !r.available).length;
+  // An unavailable check is not a pass. Keep the verdict amber until every
+  // rule can actually be evaluated.
+  const level = failedRed ? "red" : failedAmber || unchecked > 0 ? "amber" : "green";
   const headline = failedRed
     ? failedRed.id === "concentration"
       ? `${failedRed.detail} That is the position the market cannot absorb.`
@@ -720,8 +781,12 @@ function verdictFor(
         ? "The exit works, but holder concentration makes the queue fragile."
         : failedAmber.id === "jupiter"
           ? "The model is outside its 100 bps validation band at policy sizes."
-          : "Exit works, but not with three months of buffer."
-      : "Liquid, diversified, and inside the validation band.";
+          : failedAmber.id === "var"
+            ? "VaR is unavailable: not enough history to underwrite the treasury."
+            : "Exit works, but not with three months of buffer."
+      : unchecked > 0
+        ? `Liquid and diversified; ${unchecked} check${unchecked === 1 ? "" : "s"} unavailable.`
+        : "Liquid, diversified, and inside the validation band.";
 
   return { level, headline, rules };
 }
@@ -733,8 +798,29 @@ export function computeRisk(
   assumptions: Assumptions = treasury.assumptions,
   validationErrorBps: number | null = null,
 ): RiskReport {
-  const markedUsd = sum(treasury.holdings.map((h) => h.valueUsd));
-  const tokenExits: TokenExit[] = treasury.holdings.map((h) => {
+  assumptions = normalizeAssumptions(assumptions);
+  const holdings = treasury.holdings
+    .map((h) => {
+      const amount = Number.isFinite(h.amount) && h.amount > 0 ? h.amount : 0;
+      const priceUsd =
+        Number.isFinite(h.priceUsd) && h.priceUsd > 0
+          ? h.priceUsd
+          : amount > 0 && Number.isFinite(h.valueUsd) && h.valueUsd > 0
+            ? h.valueUsd / amount
+            : 0;
+      const valueUsd =
+        amount > 0 && priceUsd > 0
+          ? amount * priceUsd
+          : Number.isFinite(h.valueUsd) && h.valueUsd > 0
+            ? h.valueUsd
+            : 0;
+      return { ...h, amount, priceUsd, valueUsd };
+    })
+    .filter((h) => h.valueUsd > 0);
+  const markedUsd = sum(holdings.map((h) => h.valueUsd));
+  const burnUsd =
+    Number.isFinite(treasury.burnUsd) && treasury.burnUsd > 0 ? treasury.burnUsd : 0;
+  const tokenExits: TokenExit[] = holdings.map((h) => {
     const exits: Record<string, HorizonExit> = {};
     for (const d of HORIZONS) exits[horizonKey(d)] = tokenExit(h, d, assumptions);
     const dailyCapacity =
@@ -748,9 +834,13 @@ export function computeRisk(
     const daysToExitHalf = dailyCapacity > 0 ? h.valueUsd / 2 / dailyCapacity : INF_DAYS;
     const daysToExitFull = dailyCapacity > 0 ? h.valueUsd / dailyCapacity : INF_DAYS;
     const topPool = [...h.token.pools].sort((a, b) => b.reserveUsd - a.reserveUsd)[0];
-    const flags: string[] = [];
-    if (h.token.category !== "stable" && h.token.pools.every((p) => p.calibration.method === "reserve")) {
-      flags.push("Depth from reserve fallback");
+    const flags: string[] = [...h.token.flagged];
+    if (
+      h.token.category !== "stable" &&
+      h.token.pools.length > 0 &&
+      h.token.pools.every((p) => p.calibration.method === "reserve")
+    ) {
+      if (!flags.includes("Depth from reserve fallback")) flags.push("Depth from reserve fallback");
     }
     if (topPool && h.valueUsd / topPool.reserveUsd > 0.25) {
       flags.push(`${(h.valueUsd / topPool.reserveUsd * 100).toFixed(0)}% of top pool`);
@@ -785,18 +875,19 @@ export function computeRisk(
   }
 
   const conc = concentration(tokenExits, markedUsd);
-  const varResult = computeVar(treasury.holdings, markedUsd, assumptions.varConfidence);
+  const varResult = computeVar(holdings, markedUsd, assumptions.varConfidence);
   const runway = computeRunway(
-    treasury.holdings,
-    treasury.burnUsd,
+    holdings,
+    burnUsd,
     Math.max(500, Math.min(10_000, assumptions.bootstrapPaths)),
     assumptions,
   );
   const verdict = verdictFor(
     realizable["7"].realizableUsd,
-    treasury.burnUsd,
+    burnUsd,
     conc,
     varResult.var95Pct,
+    varResult.available,
     validationErrorBps,
   );
 
@@ -804,14 +895,19 @@ export function computeRisk(
   const notExitable = Math.max(0, markedUsd - oneDay.capacityUsd);
   const waterfall: WaterfallStep[] = [
     { key: "marked", label: "Marked value", value: markedUsd, kind: "start", note: "Sum of holdings at CoinGecko prices." },
-    { key: "not-exitable", label: "Not exitable in 1d", value: -notExitable, kind: "negative", note: "Position above the 5% participation cap." },
+    { key: "not-exitable", label: "Not exitable in 1d", value: -notExitable, kind: "negative", note: `Position above the ${assumptions.participationPct}% participation cap.` },
     { key: "impact", label: "Price impact", value: -oneDay.impactUsd, kind: "negative", note: "Cost of selling into the pools." },
     { key: "fees", label: "Pool fees", value: -oneDay.feeUsd, kind: "negative", note: "Stated pool fee tiers." },
     { key: "priority", label: "Priority + tx", value: -(oneDay.priorityUsd + oneDay.fixedUsd), kind: "negative", note: "5 bps priority, $0.05 fixed per token." },
     { key: "realizable", label: "Realizable in 1d", value: oneDay.realizableUsd, kind: "end", note: "What the treasury can actually raise today." },
   ];
 
-  const warnings = [...treasury.warnings];
+  const warnings = [
+    ...treasury.warnings,
+    ...new Set(
+      treasury.holdings.flatMap((h) => h.token.flagged).filter((flag) => flag.length > 0),
+    ),
+  ];
   const fallbacks = tokenExits.filter((t) =>
     t.category !== "stable" && t.flags.includes("Depth from reserve fallback"),
   );
@@ -848,8 +944,10 @@ export function computeRisk(
     runway,
     verdict,
     waterfall,
-    daysToExitAll: Math.max(...tokenExits.map((t) => t.daysToExitFull), 0),
-    fullyExitable30d: tokenExits.every((t) => t.exits["30"].fullyExitable),
+    daysToExitAll:
+      tokenExits.length > 0 ? Math.max(...tokenExits.map((t) => t.daysToExitFull)) : 0,
+    fullyExitable30d:
+      tokenExits.length > 0 && tokenExits.every((t) => t.exits["30"].fullyExitable),
     validationErrorBps,
     warnings,
   };
@@ -861,18 +959,21 @@ export function buildStressModel(
   treasury: TreasurySnapshot,
   report: RiskReport,
 ): StressModel {
+  const safeHoldings = treasury.holdings.filter(
+    (h) => Number.isFinite(h.valueUsd) && h.valueUsd > 0,
+  );
   const stableUsd = sum(
-    treasury.holdings.filter((h) => h.token.category === "stable").map((h) => h.valueUsd),
+    safeHoldings.filter((h) => h.token.category === "stable").map((h) => h.valueUsd),
   );
   const riskyUsd = sum(
-    treasury.holdings.filter((h) => h.token.category !== "stable").map((h) => h.valueUsd),
+    safeHoldings.filter((h) => h.token.category !== "stable").map((h) => h.valueUsd),
   );
   return {
-    burnUsd: treasury.burnUsd,
+    burnUsd: Number.isFinite(treasury.burnUsd) && treasury.burnUsd > 0 ? treasury.burnUsd : 0,
     stableUsd,
     riskyUsd,
     assumptions: report.assumptions,
-    tokens: treasury.holdings.map((h) => ({
+    tokens: safeHoldings.map((h) => ({
       mint: h.mint,
       symbol: h.symbol,
       category: h.token.category,
@@ -940,11 +1041,19 @@ function compactExit(
   );
   const priority = sum(alloc.allocations.map((a) => a.notionalUsd * (priorityBps / 10_000)));
   const impact = Math.max(0, target - out - fee - priority);
-  return { capacity, realizable: out, impact, fee, priority };
+  // Return sold notional, not the unused policy cap.
+  return { capacity: target, realizable: out, impact, fee, priority };
 }
 
 export function computeStress(model: StressModel, shocks: StressShocks) {
-  const participation = clamp(shocks.participationPct, 0.1, 100);
+  shocks = {
+    solPct: clamp(Number.isFinite(shocks.solPct) ? shocks.solPct : 0, -95, 500),
+    longtailPct: clamp(Number.isFinite(shocks.longtailPct) ? shocks.longtailPct : 0, -95, 500),
+    stableDepegPct: clamp(Number.isFinite(shocks.stableDepegPct) ? shocks.stableDepegPct : 0, 0, 100),
+    burnMultiplier: clamp(Number.isFinite(shocks.burnMultiplier) ? shocks.burnMultiplier : 1, 0, 10),
+    participationPct: clamp(Number.isFinite(shocks.participationPct) ? shocks.participationPct : 5, 0.1, 100),
+  };
+  const participation = shocks.participationPct;
   let marked = 0;
   let cap1 = 0;
   let cap7 = 0;
@@ -987,9 +1096,16 @@ export function computeStress(model: StressModel, shocks: StressShocks) {
     real30 += e30.realizable;
 
     // Build the same 30-day flow curve the base runway uses, with depth and
-    // volume marked to the scenario price.
+    // volume marked to the scenario price. `capacity` is sold notional now, so
+    // scale each token's pool caps down to what is actually held.
     const tokenCapacity = e30.capacity;
-    const scale = tokenCapacity > 0 ? Math.min(1, value / tokenCapacity) : 0;
+    const poolCapacity30d = sum(
+      token.pools
+        .filter((p) => p.depthUsd > 0 && p.medianHourlyVolumeUsd > 0)
+        .map((p) => (participation / 100) * p.medianHourlyVolumeUsd * factor * 24 * 30),
+    );
+    const scale =
+      poolCapacity30d > 0 ? Math.min(1, tokenCapacity / poolCapacity30d) : 0;
     for (const p of token.pools) {
       if (!(p.depthUsd > 0) || !(p.medianHourlyVolumeUsd > 0)) continue;
       scenarioPools.push({
@@ -1017,11 +1133,12 @@ export function computeStress(model: StressModel, shocks: StressShocks) {
   }
 
   const burn = model.burnUsd * Math.max(0, shocks.burnMultiplier);
+  const runwayCap = Math.max(1, Math.round(model.assumptions.runwayMonths));
   let cash = stable;
   let riskyBook = risky;
   let scenarioMonths = 0;
   if (burn > 0) {
-    for (let m = 0; m < 36; m++) {
+    for (let m = 0; m < runwayCap; m++) {
       if (cash >= burn) {
         cash -= burn;
         scenarioMonths = m + 1;
@@ -1038,7 +1155,7 @@ export function computeStress(model: StressModel, shocks: StressShocks) {
       scenarioMonths = m + 1;
     }
   } else {
-    scenarioMonths = 36;
+    scenarioMonths = runwayCap;
   }
   const baseRatio =
     model.baseDeterministicMonths > 0 && Number.isFinite(model.baseDeterministicMonths)

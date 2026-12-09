@@ -167,7 +167,7 @@ export function StressLab({
               max={25}
               suffix="%"
               onChange={(v) => update("participationPct", v)}
-              hint="Share of median hourly volume you are willing to be."
+              hint="Share of hourly volume you are willing to be."
             />
           </div>
         </Panel>
@@ -294,14 +294,16 @@ export function StressLab({
           <Panel className="p-4">
             <p className="label">VaR contribution · base case</p>
             <p className="mt-1 text-[11px] text-muted">
-              1-day VaR95 {fmtPctRaw(report.var.var95Pct * 100, 1)}. Components sum to the portfolio
-              loss at the 95th percentile.
+              {report.var.available
+                ? `1-day VaR95 ${fmtPctRaw(report.var.var95Pct * 100, 1)}. Components sum to the portfolio loss at the 95th percentile.`
+                : "VaR is unavailable for this snapshot: fewer than 10 aligned daily closes."}
             </p>
             <div className="mt-4 space-y-2">
-              {report.var.contributions
-                .slice()
-                .sort((a, b) => Math.abs(b.componentUsd) - Math.abs(a.componentUsd))
-                .map((c) => (
+              {report.var.available
+                ? report.var.contributions
+                    .slice()
+                    .sort((a, b) => Math.abs(b.componentUsd) - Math.abs(a.componentUsd))
+                    .map((c) => (
                   <div key={c.mint}>
                     <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
                       <span className="text-muted">{c.symbol}</span>
@@ -312,7 +314,8 @@ export function StressLab({
                       <MiniBar value={Math.abs(c.componentUsd)} max={varMax} tone={c.componentUsd > 0 ? "red" : "green"} height={3} />
                     </div>
                   </div>
-                ))}
+                    ))
+                : null}
             </div>
             <div className="mt-4 flex items-start gap-2 rounded border border-amber/25 bg-amber/5 p-2.5">
               <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-amber" />

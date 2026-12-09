@@ -28,7 +28,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   try {
-    const treasury = await loadTreasury(decodeURIComponent(id));
+    const treasury = await loadTreasury(id);
     return { title: `${treasury.name} — exit dashboard` };
   } catch {
     return { title: "Treasury not found" };
@@ -47,9 +47,12 @@ export default async function TreasuryDashboard({
   const q = queryToParams(sp);
   let treasury;
   try {
-    treasury = await loadTreasury(decodeURIComponent(id), q.participation, q.burn, q.paths);
+    treasury = await loadTreasury(id, q.participation, q.burn, q.paths);
   } catch (err) {
-    if (err instanceof TreasuryNotFoundError) notFound();
+    if (err instanceof TreasuryNotFoundError) {
+      if (err.code === "upstream") throw err;
+      notFound();
+    }
     throw err;
   }
   const report = riskFor(treasury);
@@ -229,7 +232,7 @@ export default async function TreasuryDashboard({
                 </p>
                 <p>
                   <span className="text-ink">Capacity.</span> The participation cap is{" "}
-                  {report.assumptions.participationPct}% of median hourly volume, not trailing
+                  {report.assumptions.participationPct}% of hourly volume, not trailing
                   24-hour volume. It scales linearly with the horizon. A larger position does not
                   get a better price because you are in a hurry.
                 </p>

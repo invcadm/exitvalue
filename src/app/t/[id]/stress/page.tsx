@@ -22,9 +22,12 @@ export default async function StressPage({
   const q = queryToParams(sp);
   let treasury;
   try {
-    treasury = await loadTreasury(decodeURIComponent(id), q.participation, q.burn, q.paths);
+    treasury = await loadTreasury(id, q.participation, q.burn, q.paths);
   } catch (err) {
-    if (err instanceof TreasuryNotFoundError) notFound();
+    if (err instanceof TreasuryNotFoundError) {
+      if (err.code === "upstream") throw err;
+      notFound();
+    }
     throw err;
   }
   const report = riskFor(treasury);

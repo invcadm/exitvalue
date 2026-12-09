@@ -14,19 +14,35 @@ export function AssumptionsDrawer({
   burnUsd: number;
   paths: number;
 }) {
-  const [open, setOpen] = useState(false);
-  const [p, setP] = useState(participation);
-  const [burn, setBurn] = useState(burnUsd);
-  const [n, setN] = useState(paths);
   const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams();
+  const queryParticipation = Number(search.get("participation"));
+  const queryBurn = Number(search.get("burn"));
+  const queryPaths = Number(search.get("paths"));
+  const resolvedParticipation =
+    Number.isFinite(queryParticipation) && queryParticipation > 0
+      ? Math.min(100, Math.max(0.1, queryParticipation))
+      : participation;
+  const resolvedBurn =
+    search.has("burn") && Number.isFinite(queryBurn) && queryBurn >= 0
+      ? Math.min(1_000_000_000_000, queryBurn)
+      : burnUsd;
+  const resolvedPaths =
+    Number.isFinite(queryPaths) && queryPaths >= 500
+      ? Math.min(3_000, queryPaths)
+      : paths;
+
+  const [open, setOpen] = useState(false);
+  const [p, setP] = useState(resolvedParticipation);
+  const [burn, setBurn] = useState(resolvedBurn);
+  const [n, setN] = useState(resolvedPaths);
 
   useEffect(() => {
-    setP(participation);
-    setBurn(burnUsd);
-    setN(paths);
-  }, [participation, burnUsd, paths]);
+    setP(resolvedParticipation);
+    setBurn(resolvedBurn);
+    setN(resolvedPaths);
+  }, [resolvedParticipation, resolvedBurn, resolvedPaths]);
 
   useEffect(() => {
     if (!open) return;
@@ -139,7 +155,7 @@ export function AssumptionsDrawer({
                   onChange={(e) => setN(Number(e.target.value))}
                   className="input mt-2"
                 >
-                  {[500, 1000, 3000, 5000, 10000].map((v) => (
+                  {[500, 1000, 2000, 3000].map((v) => (
                     <option key={v} value={v}>
                       {v.toLocaleString()} paths
                     </option>
@@ -156,7 +172,7 @@ export function AssumptionsDrawer({
                 <p>Priority: 5 bps · fixed tx: $0.05 per token.</p>
                 <p>Stablecoins: par minus 2 bps, not volume-capped.</p>
                 <p>VaR: historical daily closes, 95%, 90-day window.</p>
-                <p>Runway: 5-day block bootstrap, 36-month cap.</p>
+                <p>Runway: 5-day block bootstrap, default 36-month cap.</p>
                 <p>Holder concentration: top-40, CoinGecko cap.</p>
               </div>
             </div>
@@ -171,8 +187,9 @@ export function AssumptionsDrawer({
             </div>
 
             <p className="mt-4 text-[10px] leading-relaxed text-faint">
-              The participation cap is the share of median hourly volume you are willing to be.
-              It is a policy choice, not a market constant. Lower it to see the exit get slower.
+              The participation cap is the share of hourly volume you are willing to be.
+              It uses the top pool&apos;s median hourly OHLCV where available, with a labeled
+              24h-mean fallback for secondary pools. It is a policy choice, not a market constant.
             </p>
           </div>
         </div>

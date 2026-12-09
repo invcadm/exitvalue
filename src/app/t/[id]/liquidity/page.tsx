@@ -21,9 +21,12 @@ export default async function LiquidityPage({
   const q = queryToParams(sp);
   let treasury;
   try {
-    treasury = await loadTreasury(decodeURIComponent(id), q.participation, q.burn, q.paths);
+    treasury = await loadTreasury(id, q.participation, q.burn, q.paths);
   } catch (err) {
-    if (err instanceof TreasuryNotFoundError) notFound();
+    if (err instanceof TreasuryNotFoundError) {
+      if (err.code === "upstream") throw err;
+      notFound();
+    }
     throw err;
   }
   const report = riskFor(treasury);
@@ -55,6 +58,7 @@ export default async function LiquidityPage({
           feeBps: p.feeBps,
           volume24hUsd: p.volume24hUsd,
           medianHourlyVolumeUsd: p.medianHourlyVolumeUsd,
+          volumeBasis: p.volumeBasis,
           clmm: p.clmm,
           method: p.calibration.method,
           tradesUsed: p.calibration.tradesUsed,

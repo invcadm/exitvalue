@@ -66,22 +66,28 @@ export function VarCard({ report }: { report: RiskReport }) {
     <Panel className="p-4">
       <div className="flex items-center justify-between">
         <p className="label">Historical risk</p>
-        <span className="pill">{v.observations}d window</span>
+        <span className={`pill ${v.available ? "" : "pill-amber"}`}>
+          {v.available ? `${v.observations}d window` : "insufficient history"}
+        </span>
       </div>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div>
           <p className="label">VaR95 · 1d</p>
           <p className="mt-1.5 font-display text-2xl leading-none tracking-[-0.04em] text-red num">
-            {fmtPctRaw(v.var95Pct * 100, 1)}
+            {v.available ? fmtPctRaw(v.var95Pct * 100, 1) : "n/a"}
           </p>
-          <p className="mt-1 font-mono text-[9px] text-faint">{fmtUsd(v.var95Usd)}</p>
+          <p className="mt-1 font-mono text-[9px] text-faint">
+            {v.available ? fmtUsd(v.var95Usd) : "need ≥10 closes"}
+          </p>
         </div>
         <div>
           <p className="label">CVaR95 · 1d</p>
           <p className="mt-1.5 font-display text-2xl leading-none tracking-[-0.04em] text-amber num">
-            {fmtPctRaw(v.cvar95Pct * 100, 1)}
+            {v.available ? fmtPctRaw(v.cvar95Pct * 100, 1) : "n/a"}
           </p>
-          <p className="mt-1 font-mono text-[9px] text-faint">{fmtUsd(v.cvar95Usd)}</p>
+          <p className="mt-1 font-mono text-[9px] text-faint">
+            {v.available ? fmtUsd(v.cvar95Usd) : "not estimated"}
+          </p>
         </div>
       </div>
       <div className="mt-3">
@@ -93,6 +99,11 @@ export function VarCard({ report }: { report: RiskReport }) {
       </div>
       <div className="mt-4 border-t border-line pt-3">
         <p className="label mb-2">Contribution</p>
+        {!v.available ? (
+          <p className="text-[10px] leading-relaxed text-faint">
+            Align at least 10 daily closes to estimate VaR and its contributors.
+          </p>
+        ) : null}
         {v.contributions
           .slice()
           .sort((a, b) => Math.abs(b.componentUsd) - Math.abs(a.componentUsd))
@@ -108,8 +119,9 @@ export function VarCard({ report }: { report: RiskReport }) {
           ))}
       </div>
       <p className="mt-3 text-[10px] leading-relaxed text-faint">
-        Worst 7d: {fmtPctRaw(v.worst7dPct * 100, 1)} · annualised vol {fmtPctRaw(v.volAnnualPct * 100, 0)}.
-        VaR is historical, not a forecast.
+        {v.available
+          ? `Worst 7d: ${fmtPctRaw(v.worst7dPct * 100, 1)} · annualised vol ${fmtPctRaw(v.volAnnualPct * 100, 0)}. VaR is historical, not a forecast.`
+          : "VaR is unavailable rather than assumed to be zero. Add more price history or treat the risk rule as unchecked."}
       </p>
     </Panel>
   );
@@ -160,7 +172,7 @@ export function AssumptionsCard({ report }: { report: RiskReport }) {
         <span className="font-mono text-[9px] text-faint">editable</span>
       </div>
       <div className="mt-3">
-        <DataRow label="Participation cap" value={`${a.participationPct}%`} hint="of median hourly volume" tone="orange" />
+        <DataRow label="Participation cap" value={`${a.participationPct}%`} hint="of hourly volume (top-pool median)" tone="orange" />
         <DataRow label="Priority cost" value={`${a.priorityBps} bps`} />
         <DataRow label="Fixed cost" value={fmtUsdExact(a.fixedTxCostUsd)} hint="per token" />
         <DataRow label="VaR confidence" value={fmtPctRaw(a.varConfidence * 100, 0)} />

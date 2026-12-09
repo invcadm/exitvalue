@@ -104,7 +104,7 @@ export default function ValidationPage() {
                 <th>Token</th>
                 <th className="text-right">Size</th>
                 <th className="text-right">Jupiter impact</th>
-                <th className="text-right">Model impact</th>
+                <th className="text-right">Model impact (gross)</th>
                 <th className="text-right">Error</th>
                 <th className="text-right">Jupiter out</th>
                 <th className="text-right">Routes</th>
@@ -128,6 +128,8 @@ export default function ValidationPage() {
           </table>
         </div>
         <p className="mt-3 text-[10px] leading-relaxed text-faint">
+          Jupiter&apos;s <span className="font-mono text-muted">priceImpactPct</span> excludes LP
+          fees, so the model impact here is gross of fees; the exit model charges fees separately.
           The model is not used as an executable quote. At large sizes, routing and concentrated
           liquidity make any constant-product approximation diverge; the panel widens the band and
           the verdict turns amber if the policy-size median leaves it.
@@ -215,7 +217,7 @@ export default function ValidationPage() {
           </div>
           <p className="mt-3 text-[9px] leading-relaxed text-faint">
             The ratio is over the exact window the 300 unique fills cover, not a fake 7-day total.
-            The range API repeats its first page when paginated; duplicates are removed by tx hash
+            The range API repeats its first page when paginated; duplicates are removed by transaction identity
             before any number is computed.
           </p>
         </Panel>
@@ -274,7 +276,7 @@ npm run validate
 npm run build`}
           </pre>
           <div className="mt-3">
-            <DataRow label="Unit tests" value="9 AMM + 4 calibration" />
+            <DataRow label="Unit tests" value="30 across 4 suites" />
             <DataRow label="Property tests" value="6 invariants" />
             <DataRow label="Golden snapshot" value={`${v.tokenCards.length} token tapes`} />
             <DataRow label="Jupiter" value={`${v.quotes.length} live quotes`} />

@@ -39,11 +39,17 @@ export async function reconcileHoldings(
 ): Promise<ReconciliationRow[] | null> {
   const url = rpcUrl();
   if (!url || !isValidAddress(address)) return null;
-  const connection = new Connection(url, "confirmed");
+  const connection = new Connection(url, {
+    commitment: "confirmed",
+    fetch: (input: RequestInfo | URL, init?: RequestInit) =>
+      fetch(input, { ...init, signal: AbortSignal.timeout(5_000) }),
+  });
 
   try {
     const rows: ReconciliationRow[] = [];
+    const deadline = Date.now() + 15_000;
     for (const holding of holdings.slice(0, 10)) {
+      if (Date.now() > deadline) return null;
       if (holding.mint === SOL_MINT || holding.mint === NATIVE_SOL) {
         const lamports = await connection.getBalance(new PublicKey(address));
         const rpcAmount = lamports / 1e9;

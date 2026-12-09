@@ -32,7 +32,7 @@ Every displayed number is downstream of one of these calls. The app runs on a co
 ```
 1. Wallet connect + signed memo: Phantom/Solflare/Backpack signs the exact risk-memo text with ed25519. The server recomputes SHA-256, verifies the detached signature, and writes a decision-log entry. A changed memo invalidates the old signature.
 2. RPC reconciliation: getBalance and getParsedTokenAccountsByOwner are compared with CoinGecko wallet balances. The demo wallet reconciles 10/10 within 0.5%.
-3. Jupiter validation: live executable quotes are compared with the model at policy sizes; the demo median is 22.7 bps across 18 recorded quotes.
+3. Jupiter validation: live executable quotes are compared with the model at policy sizes; the demo median is 26.5 bps at policy sizes across 18 recorded quotes.
 
 Read-only: no transactions, no custody, no program, no funds moved. The signature is an audit receipt for the memo text, not a trade approval.
 ```

@@ -27,8 +27,18 @@ export function isFixtureMode(): boolean {
 }
 
 type Entry = { value: unknown; at: number; expires: number };
+const MAX_CACHE_ENTRIES = 800;
 const cache = new Map<string, Entry>();
 const inflight = new Map<string, Promise<unknown>>();
+
+function cacheSet(key: string, entry: Entry): void {
+  cache.delete(key);
+  if (cache.size >= MAX_CACHE_ENTRIES) {
+    const oldest = cache.keys().next().value;
+    if (oldest !== undefined) cache.delete(oldest);
+  }
+  cache.set(key, entry);
+}
 
 const limiter = new (class {
   private tokens = 5;
@@ -92,7 +102,7 @@ export async function cg<T>(
         const json = (await res.json()) as T;
         breaker.failures = 0;
         breaker.openUntil = 0;
-        cache.set(cacheKey, { value: json, at: Date.now(), expires: Date.now() + ttlMs });
+        cacheSet(cacheKey, { value: json, at: Date.now(), expires: Date.now() + ttlMs });
         if (options.log) {
           try {
             logRawResponse(path, params, json, res.status);
@@ -153,7 +163,11 @@ export const endpoints = {
   marketChart: (coinId: string, from: number, to: number) =>
     cg<unknown>(
       `/coins/${seg(coinId)}/market_chart/range`,
-      { vs_currency: "usd", from, to },
+      {
+        vs_currency: "usd",
+        from: Math.floor(from / 300) * 300,
+        to: Math.floor(to / 300) * 300,
+      },
       10 * 60_000,
     ),
   poolOhlcv: (pool: string, limit = 168) =>
@@ -172,8 +186,8 @@ export const endpoints = {
     cg<unknown>(
       `/onchain/networks/solana/pools/${seg(pool)}/trades/range`,
       {
-        from,
-        to,
+        from: Math.floor(from / 300) * 300,
+        to: Math.floor(to / 300) * 300,
         per_page: 300,
         trade_volume_in_usd_greater_than: minUsd,
         include_anomalous: false,

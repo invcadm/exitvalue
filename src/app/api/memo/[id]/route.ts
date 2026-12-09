@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { buildValidationSummary } from "@/lib/fixtures";
+import { globalRateLimit, rateLimit, tooManyRequests } from "@/lib/rate-limit";
 import { buildMemo, hashMemo, verifyMemoSignature } from "@/lib/memo";
 import { riskFor } from "@/lib/risk";
 import { loadTreasury, queryToParams } from "@/lib/treasury";
@@ -12,6 +13,10 @@ export async function GET(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const limited = rateLimit(req, "memo-read", 20);
+  if (!limited.allowed) return tooManyRequests(limited.retryAfter);
+  const global = globalRateLimit("memo-read", 60);
+  if (!global.allowed) return tooManyRequests(global.retryAfter);
   const { id } = await params;
   const url = new URL(req.url);
   const q = queryToParams({
@@ -20,15 +25,20 @@ export async function GET(
     paths: url.searchParams.get("paths") ?? undefined,
   });
   try {
-    const treasury = await loadTreasury(decodeURIComponent(id), q.participation, q.burn, q.paths);
+    const treasury = await loadTreasury(id, q.participation, q.burn, q.paths);
     const report = riskFor(treasury);
-    const validation = buildValidationSummary();
+    const validation = treasury.kind === "preset" ? buildValidationSummary() : null;
     const memo = buildMemo(treasury, report, validation);
     const memoHash = hashMemo(memo);
     let decisions: unknown[] = [];
     try {
       decisions = listDecisions(treasury.id).map((d) => ({
-        ...d,
+        treasuryId: d.treasuryId,
+        memoHash: d.memoHash,
+        signer: d.signer,
+        signature: d.signature,
+        wallet: d.wallet,
+        createdAt: d.createdAt,
         verified:
           d.verified &&
           verifyMemoSignature({ memo: d.memo, signature: d.signature, signer: d.signer }),
@@ -61,9 +71,7 @@ export async function GET(
       { headers: { "cache-control": "no-store" } },
     );
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Could not build memo." },
-      { status: 404 },
-    );
+    console.error("memo_build_failed", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "Could not build memo." }, { status: 404 });
   }
 }

@@ -16,12 +16,26 @@ import type {
   TokenSnapshot,
   TreasurySnapshot,
 } from "@/lib/types";
-import { DEFAULT_ASSUMPTIONS } from "@/lib/engine/portfolio";
+import { DEFAULT_ASSUMPTIONS, normalizeAssumptions } from "@/lib/engine/portfolio";
 
 const SOL_MINT = "So11111111111111111111111111111111111111112";
 const NATIVE_SOL = "11111111111111111111111111111111";
 const STABLES = new Set(["usd-coin", "tether", "usds", "ethena-usde", "usd1-wlfi"]);
 const SOL_IDS = new Set(["solana", "wrapped-solana"]);
+const MAJOR_IDS = new Set([
+  "jupiter-exchange-solana",
+  "jito-governance-token",
+  "raydium",
+  "pyth-network",
+  "render-token",
+]);
+// Canonical Solana mints. Do not classify a token as a stablecoin from its
+// symbol alone: a spoofed "USDC" must not be marked at par without liquidity.
+const STABLE_MINTS = new Set([
+  "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", // USDC
+  "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", // USDT
+  "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA", // USDS
+]);
 
 type BalanceRow = {
   mint: string;
@@ -42,12 +56,12 @@ const asNum = (x: unknown, fallback = 0): number => {
 const asStr = (x: unknown, fallback = ""): string =>
   typeof x === "string" ? x : fallback;
 
-function categoryFor(symbol: string, coingeckoId?: string): TokenCategory {
+function categoryFor(coingeckoId?: string, mint?: string): TokenCategory {
+  if (mint && STABLE_MINTS.has(mint)) return "stable";
   if (coingeckoId && STABLES.has(coingeckoId)) return "stable";
-  if (symbol.toUpperCase() === "USDC" || symbol.toUpperCase() === "USDT") return "stable";
+  if (mint === SOL_MINT) return "sol";
   if (coingeckoId && SOL_IDS.has(coingeckoId)) return "sol";
-  if (symbol.toUpperCase() === "SOL" || symbol.toUpperCase() === "WSOL") return "sol";
-  if (["JUP", "JTO", "RAY", "PYTH", "RENDER"].includes(symbol.toUpperCase())) return "major";
+  if (coingeckoId && MAJOR_IDS.has(coingeckoId)) return "major";
   return "longtail";
 }
 
@@ -101,6 +115,7 @@ function parsePool(raw: unknown, mint: string, index: number): PoolSnapshot | nu
     feeBps,
     volume24hUsd,
     medianHourlyVolumeUsd: volume24hUsd / 24,
+    volumeBasis: "mean",
     createdAt: asStr(a.pool_created_at) || undefined,
     clmm: isClmm(name, dex),
     depthUsd: reserveUsd / 2,
@@ -127,14 +142,16 @@ async function fetchTrades(pool: string, pages = 5): Promise<TradeSample[]> {
     for (const d of data) {
       const a = d.attributes ?? {};
       const tx = asStr(a.tx_hash);
-      if (tx && seen.has(tx)) continue;
-      if (tx) seen.add(tx);
       const price = asNum(a.kind === "buy" ? a.price_to_in_usd : a.price_from_in_usd);
       const volume = asNum(a.volume_in_usd);
-      if (!(price > 0) || !(volume > 0)) continue;
+      const timestamp = Math.floor(new Date(a.block_timestamp).getTime() / 1000);
+      if (!Number.isFinite(timestamp) || !(price > 0) || !(volume > 0)) continue;
+      const dedupeKey = `${tx || "no-tx"}:${timestamp}:${a.kind}:${volume}:${price}`;
+      if (seen.has(dedupeKey)) continue;
+      seen.add(dedupeKey);
       out.push({
         kind: a.kind === "buy" ? "buy" : "sell",
-        timestamp: Math.floor(new Date(a.block_timestamp).getTime() / 1000),
+        timestamp,
         volumeUsd: volume,
         priceUsd: price,
       });
@@ -282,6 +299,22 @@ async function buildToken(
       ohlcvRows = [];
     }
   }
+  if (top) {
+    const hourly = ohlcvRows
+      .map((row) => row.v)
+      .filter((v) => Number.isFinite(v) && v >= 0)
+      .sort((a, b) => a - b);
+    if (hourly.length >= 24) {
+      const mid = Math.floor(hourly.length / 2);
+      const median =
+        hourly.length % 2 === 0 ? (hourly[mid - 1] + hourly[mid]) / 2 : hourly[mid];
+      if (Number.isFinite(median) && median > 0) {
+        top.medianHourlyVolumeUsd = median;
+        top.volumeBasis = "median";
+      }
+    }
+  }
+
   const tradeFrom = trades.length ? Math.min(...trades.map((t) => t.timestamp)) : 0;
   const tradeTo = trades.length ? Math.max(...trades.map((t) => t.timestamp)) : 0;
   const ohlcvVolume = tradeFrom
@@ -308,7 +341,7 @@ async function buildToken(
     100;
   if (maxDivergencePct > 2) flags.push(`Price triangle diverges ${maxDivergencePct.toFixed(1)}%.`);
 
-  const category = categoryFor(balance.symbol, balance.coingeckoId);
+  const category = categoryFor(balance.coingeckoId, balance.mint);
   return {
     mint: balance.mint,
     symbol: balance.symbol,
@@ -343,12 +376,34 @@ async function buildToken(
 }
 
 const inflight = new Map<string, Promise<TreasurySnapshot>>();
+const ingestBudget = { windowStart: 0, count: 0 };
+const INGEST_WINDOW_MS = 10 * 60_000;
+const MAX_INGESTS_PER_WINDOW = 30;
+
+function assertIngestBudget(): void {
+  const now = Date.now();
+  if (now - ingestBudget.windowStart > INGEST_WINDOW_MS) {
+    ingestBudget.windowStart = now;
+    ingestBudget.count = 0;
+  }
+  if (ingestBudget.count >= MAX_INGESTS_PER_WINDOW) {
+    throw new Error("Live ingest budget reached. Try again in a few minutes.");
+  }
+  ingestBudget.count += 1;
+}
+
+export function liveIngestEnabled(): boolean {
+  return process.env.ENABLE_LIVE_INGEST === "1";
+}
 
 export async function ingestWallet(
   address: string,
   assumptions: Assumptions = DEFAULT_ASSUMPTIONS,
 ): Promise<TreasurySnapshot> {
   if (!isValidAddress(address)) throw new Error("Not a valid Solana address.");
+  if (!liveIngestEnabled()) {
+    throw new Error("Live ingest is disabled. Set ENABLE_LIVE_INGEST=1 on the server.");
+  }
   if (isFixtureMode()) throw new Error("Live mode is off. Set USE_FIXTURES=0 and COINGECKO_API_KEY.");
   if (!hasApiKey()) throw new Error("COINGECKO_API_KEY is required for live mode.");
 
@@ -359,6 +414,7 @@ export async function ingestWallet(
   const existing = inflight.get(address);
   if (existing) return existing;
 
+  assertIngestBudget();
   const task = (async (): Promise<TreasurySnapshot> => {
     const balancesRes = await endpoints.walletBalances(address);
     const attrs = ((balancesRes.value as any)?.data?.attributes ?? {}) as any;
@@ -422,7 +478,7 @@ export async function ingestWallet(
           decimals: b.decimals,
           priceUsd: b.priceUsd,
           coingeckoId: b.coingeckoId,
-          category: categoryFor(b.symbol, b.coingeckoId),
+          category: categoryFor(b.coingeckoId, b.mint),
           change24hPct: b.change24hPct,
           pools: [],
           candles: fallbackCandles(b.priceUsd),
@@ -453,20 +509,35 @@ export async function ingestWallet(
       const token = tokens[i];
       const b = balances[i];
       if (!token || !b) continue;
-      const price = token.priceUsd || b.priceUsd;
+      const amount = Number.isFinite(b.amount) && b.amount > 0 ? b.amount : 0;
+      const price =
+        Number.isFinite(token.priceUsd) && token.priceUsd > 0
+          ? token.priceUsd
+          : Number.isFinite(b.priceUsd) && b.priceUsd > 0
+            ? b.priceUsd
+            : 0;
+      const valueUsd =
+        amount > 0 && price > 0
+          ? amount * price
+          : Number.isFinite(b.valueUsd) && b.valueUsd > 0
+            ? b.valueUsd
+            : 0;
       holdings.push({
         mint: token.mint,
         symbol: token.symbol,
         name: token.name,
-        amount: b.amount,
+        amount,
         priceUsd: price,
-        valueUsd: b.amount * price,
+        valueUsd,
         change24hPct: token.change24hPct,
         token,
       });
     }
 
     const reconciliation = await reconcileHoldings(address, holdings);
+    const configuredBurn = Number(process.env.DEFAULT_BURN_USD ?? 250_000);
+    const burnUsd =
+      Number.isFinite(configuredBurn) && configuredBurn >= 0 ? configuredBurn : 250_000;
     const snapshot: TreasurySnapshot = {
       id: address,
       name: `Wallet ${address.slice(0, 4)}…${address.slice(-4)}`,
@@ -477,8 +548,8 @@ export async function ingestWallet(
       fetchedAt: new Date().toISOString(),
       totalValueUsd: holdings.reduce((s, h) => s + h.valueUsd, 0),
       holdings,
-      burnUsd: Number(process.env.DEFAULT_BURN_USD ?? 250_000),
-      assumptions,
+      burnUsd,
+      assumptions: normalizeAssumptions(assumptions),
       notes: [
         "Live wallet balances from CoinGecko. Pools, tape, candles and holders are fetched on demand.",
         "Monthly burn is a default assumption; edit it in the assumptions drawer.",

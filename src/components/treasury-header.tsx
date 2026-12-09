@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Database, ExternalLink, FileSignature, Wallet } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
+import { QueryLink } from "@/components/query-link";
 import { Flag } from "@/components/ui";
 import { fmtTime } from "@/lib/format";
 import type { TreasurySnapshot } from "@/lib/types";
@@ -43,12 +44,12 @@ export function TreasuryHeader({ treasury }: { treasury: TreasurySnapshot }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/t/${treasury.id}/memo`} className="btn h-8 gap-2 px-2.5 text-[11px]">
+          <QueryLink href={`/t/${treasury.id}/memo`} className="btn h-8 gap-2 px-2.5 text-[11px]">
             <FileSignature className="size-3.5" /> Sign memo
-          </Link>
-          <Link href={`/api/treasury/${treasury.id}`} className="btn h-8 gap-2 px-2.5 text-[11px]" target="_blank">
+          </QueryLink>
+          <QueryLink href={`/api/treasury/${treasury.id}`} className="btn h-8 gap-2 px-2.5 text-[11px]" target="_blank">
             JSON <ExternalLink className="size-3" />
-          </Link>
+          </QueryLink>
         </div>
       </div>
 

@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS raw_responses (
   fetched_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS raw_endpoint_idx ON raw_responses (endpoint, fetched_at);
+CREATE INDEX IF NOT EXISTS raw_fetched_idx ON raw_responses (fetched_at);
 
 CREATE TABLE IF NOT EXISTS risk_runs (
   id TEXT PRIMARY KEY,
@@ -53,6 +54,14 @@ CREATE TABLE IF NOT EXISTS decision_log (
   payload TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS decision_treasury_idx ON decision_log (treasury_id, created_at);
+CREATE INDEX IF NOT EXISTS decision_created_idx ON decision_log (created_at);
+-- Older databases had no uniqueness constraint. Keep the newest row per
+-- (treasury, signature) before adding the index, otherwise startup fails.
+DELETE FROM decision_log
+WHERE rowid NOT IN (
+  SELECT MAX(rowid) FROM decision_log GROUP BY treasury_id, signature
+);
+CREATE UNIQUE INDEX IF NOT EXISTS decision_sig_uq ON decision_log (treasury_id, signature);
 
 CREATE TABLE IF NOT EXISTS jupiter_quotes (
   id TEXT PRIMARY KEY,
@@ -63,6 +72,7 @@ CREATE TABLE IF NOT EXISTS jupiter_quotes (
   payload TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS quotes_mints_idx ON jupiter_quotes (input_mint, output_mint, quoted_at);
+CREATE INDEX IF NOT EXISTS quotes_quoted_idx ON jupiter_quotes (quoted_at);
 `;
 
 export function databasePath(): string {

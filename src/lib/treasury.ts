@@ -2,10 +2,10 @@ import "server-only";
 import { cache } from "react";
 import { hydratePreset, presetExists } from "@/lib/fixtures";
 import { isFixtureMode } from "@/lib/coingecko";
-import { ingestWallet } from "@/lib/live/ingest";
+import { ingestWallet, liveIngestEnabled } from "@/lib/live/ingest";
 import { isValidAddress } from "@/lib/solana";
-import { DEFAULT_ASSUMPTIONS } from "@/lib/engine/portfolio";
-import type { Assumptions, TreasurySnapshot } from "@/lib/types";
+import { DEFAULT_ASSUMPTIONS, normalizeAssumptions } from "@/lib/engine/portfolio";
+import type { TreasurySnapshot } from "@/lib/types";
 
 export class TreasuryNotFoundError extends Error {
   constructor(
@@ -27,28 +27,6 @@ function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-export function assumptionsFromQuery(
-  query: TreasuryQuery,
-  base: Assumptions = DEFAULT_ASSUMPTIONS,
-): Assumptions {
-  const participation = Number(first(query.participation));
-  const paths = Number(first(query.paths));
-  return {
-    ...base,
-    participationPct: Number.isFinite(participation)
-      ? Math.min(100, Math.max(0.1, participation))
-      : base.participationPct,
-    bootstrapPaths: Number.isFinite(paths)
-      ? Math.min(10_000, Math.max(500, paths))
-      : base.bootstrapPaths,
-  };
-}
-
-export function burnFromQuery(query: TreasuryQuery, fallback: number): number {
-  const burn = Number(first(query.burn));
-  return Number.isFinite(burn) && burn >= 0 ? burn : fallback;
-}
-
 export const loadTreasury = cache(
   async (
     id: string,
@@ -67,12 +45,21 @@ export const loadTreasury = cache(
         bootstrapPaths: paths ?? DEFAULT_ASSUMPTIONS.bootstrapPaths,
       });
       if (!treasury) throw new TreasuryNotFoundError("Preset not found.");
-      treasury.burnUsd = burn ?? treasury.burnUsd;
+      treasury.burnUsd =
+        burn !== undefined && Number.isFinite(burn)
+          ? Math.min(1_000_000_000_000, Math.max(0, burn))
+          : treasury.burnUsd;
       return treasury;
     }
 
     if (!isValidAddress(id)) {
       throw new TreasuryNotFoundError("Not a preset id or a valid Solana address.");
+    }
+    if (!liveIngestEnabled()) {
+      throw new TreasuryNotFoundError(
+        "Live wallet ingest is disabled on this deployment. Use a demo treasury, or set ENABLE_LIVE_INGEST=1.",
+        "live-disabled",
+      );
     }
     if (isFixtureMode()) {
       throw new TreasuryNotFoundError(
@@ -81,12 +68,25 @@ export const loadTreasury = cache(
       );
     }
     try {
-      const treasury = await ingestWallet(id, {
+      const base = await ingestWallet(id, {
         ...DEFAULT_ASSUMPTIONS,
         participationPct: participation ?? DEFAULT_ASSUMPTIONS.participationPct,
         bootstrapPaths: paths ?? DEFAULT_ASSUMPTIONS.bootstrapPaths,
       });
-      treasury.burnUsd = burn ?? treasury.burnUsd;
+      // Inflight requests share the same snapshot object. Apply request-scoped
+      // overrides to a clone so two tabs cannot overwrite each other.
+      const treasury: TreasurySnapshot = {
+        ...base,
+        assumptions: normalizeAssumptions({
+          ...base.assumptions,
+          participationPct: participation ?? base.assumptions.participationPct,
+          bootstrapPaths: paths ?? base.assumptions.bootstrapPaths,
+        }),
+        burnUsd:
+          burn !== undefined && Number.isFinite(burn)
+            ? Math.min(1_000_000_000_000, Math.max(0, burn))
+            : base.burnUsd,
+      };
       return treasury;
     } catch (err) {
       throw new TreasuryNotFoundError(
@@ -106,8 +106,10 @@ export function queryToParams(query: TreasuryQuery): {
   const burn = Number(first(query.burn));
   const paths = Number(first(query.paths));
   return {
-    participation: Number.isFinite(participation) ? participation : undefined,
-    burn: Number.isFinite(burn) ? burn : undefined,
-    paths: Number.isFinite(paths) ? paths : undefined,
+    participation: Number.isFinite(participation)
+      ? Math.min(100, Math.max(0.1, participation))
+      : undefined,
+    burn: Number.isFinite(burn) ? Math.min(1_000_000_000_000, Math.max(0, burn)) : undefined,
+    paths: Number.isFinite(paths) ? Math.min(3_000, Math.max(500, paths)) : undefined,
   };
 }

@@ -191,6 +191,7 @@ function parsePool(raw: any, spec: TokenSpec, index: number): PoolSnapshot | nul
     feeBps,
     volume24hUsd,
     medianHourlyVolumeUsd: volume24hUsd / 24,
+    volumeBasis: "mean",
     createdAt: asStr(a.pool_created_at) || undefined,
     clmm: isClmm(name, dex),
     depthUsd: reserveUsd / 2,
@@ -226,14 +227,16 @@ async function fetchTrades(pool: string, pages = 20, minUsd = 100): Promise<Trad
     for (const d of data) {
       const a = d.attributes ?? {};
       const tx = asStr(a.tx_hash);
-      if (tx && seen.has(tx)) continue;
-      if (tx) seen.add(tx);
       const price = asNum(a.kind === "buy" ? a.price_to_in_usd : a.price_from_in_usd);
       const volume = asNum(a.volume_in_usd);
-      if (!(price > 0) || !(volume > 0)) continue;
+      const timestamp = Math.floor(new Date(a.block_timestamp).getTime() / 1000);
+      if (!Number.isFinite(timestamp) || !(price > 0) || !(volume > 0)) continue;
+      const dedupeKey = `${tx || "no-tx"}:${timestamp}:${a.kind}:${volume}:${price}`;
+      if (seen.has(dedupeKey)) continue;
+      seen.add(dedupeKey);
       rows.push({
         kind: a.kind === "buy" ? "buy" : "sell",
-        timestamp: Math.floor(new Date(a.block_timestamp).getTime() / 1000),
+        timestamp,
         volumeUsd: volume,
         priceUsd: price,
       });
@@ -241,7 +244,7 @@ async function fetchTrades(pool: string, pages = 20, minUsd = 100): Promise<Trad
     }
     cursor = json.meta?.next_cursor;
     // The range endpoint currently repeats the same 300 rows when a cursor is
-    // supplied. Stop as soon as a page adds no new transaction hashes.
+    // supplied. Stop as soon as a page adds no new transaction identities.
     if (!cursor || data.length < 300 || added === 0) break;
   }
   return rows;
@@ -393,6 +396,21 @@ async function buildRealToken(spec: TokenSpec): Promise<TokenSnapshot> {
 
   console.log(`  ${spec.symbol}: volume reconciliation`);
   const ohlcvRows = await fetchOhlcvRows(pools[0].id, 7);
+  const hourlyVolumes = ohlcvRows
+    .map((row) => row.v)
+    .filter((v) => Number.isFinite(v) && v >= 0)
+    .sort((a, b) => a - b);
+  if (hourlyVolumes.length >= 24) {
+    const mid = Math.floor(hourlyVolumes.length / 2);
+    const median =
+      hourlyVolumes.length % 2 === 0
+        ? (hourlyVolumes[mid - 1] + hourlyVolumes[mid]) / 2
+        : hourlyVolumes[mid];
+    if (Number.isFinite(median) && median > 0) {
+      pools[0].medianHourlyVolumeUsd = median;
+      pools[0].volumeBasis = "median";
+    }
+  }
   const tradeVolume = trades.reduce((s, t) => s + t.volumeUsd, 0);
   const tradeFrom = trades.length ? Math.min(...trades.map((t) => t.timestamp)) : NOW - DAY;
   const tradeTo = trades.length ? Math.max(...trades.map((t) => t.timestamp)) : NOW;
@@ -405,7 +423,7 @@ async function buildRealToken(spec: TokenSpec): Promise<TokenSnapshot> {
   const coveredHours = Math.max(1, Math.round((tradeTo - tradeFrom) / 3600));
   const reconciliationNote = !ohlcvVolume
     ? "No OHLCV volume available for the window."
-    : `${trades.length} unique fills (the range API repeats a page when paginated; deduped by tx hash) vs OHLCV over the same ${coveredHours}h window. Ratio ${ratio.toFixed(2)}; fills below $${100} excluded.`;
+    : `${trades.length} unique fills (the range API repeats a page when paginated; deduped by transaction identity) vs OHLCV over the same ${coveredHours}h window. Ratio ${ratio.toFixed(2)}; fills below $${100} excluded.`;
 
   // The largest pool is the cleanest pool-implied price. A reserve-weighted
   // average across every pool lets thin, mislabelled or quote-side pools
@@ -509,10 +527,12 @@ function buildSyntheticToken(realSol: TokenSnapshot | undefined): TokenSnapshot 
       const noise = normal(rng) * 0.006 * mid;
       const c = Math.max(0.01, mid + noise);
       const volume = 7_000_000 / 24 * (0.35 + rng() * 1.3);
-      candles.push({ t: day + h * 3600, c, v: volume });
+      const ts = day + h * 3600;
+      if (ts > NOW) break;
+      candles.push({ t: ts, c, v: volume });
     }
   }
-  // Force the final close to the quoted price.
+  // Force the latest close to the quoted price; never fabricate future hours.
   candles[candles.length - 1].c = priceUsd;
 
   const mainReserve = 20_200_000;
@@ -531,6 +551,7 @@ function buildSyntheticToken(realSol: TokenSnapshot | undefined): TokenSnapshot 
       feeBps: 30,
       volume24hUsd: 5_600_000,
       medianHourlyVolumeUsd: 5_600_000 / 24,
+      volumeBasis: "mean",
       createdAt: "2024-11-02T09:00:00Z",
       clmm: false,
       depthUsd: mainReserve / 2,
@@ -550,6 +571,7 @@ function buildSyntheticToken(realSol: TokenSnapshot | undefined): TokenSnapshot 
       feeBps: 30,
       volume24hUsd: 1_200_000,
       medianHourlyVolumeUsd: 1_200_000 / 24,
+      volumeBasis: "mean",
       createdAt: "2025-01-18T12:00:00Z",
       clmm: true,
       depthUsd: 2_400_000,
@@ -569,6 +591,7 @@ function buildSyntheticToken(realSol: TokenSnapshot | undefined): TokenSnapshot 
       feeBps: 20,
       volume24hUsd: 200_000,
       medianHourlyVolumeUsd: 200_000 / 24,
+      volumeBasis: "mean",
       createdAt: "2025-06-04T15:30:00Z",
       clmm: true,
       depthUsd: 800_000,
@@ -586,7 +609,9 @@ function buildSyntheticToken(realSol: TokenSnapshot | undefined): TokenSnapshot 
     const ts = start + Math.floor((i / 5_200) * 7 * DAY) + Math.floor(tradeRng() * 600);
     const size = 1_000 + Math.exp(8.7 + normal(tradeRng) * 0.6);
     const kind = tradeRng() > 0.5 ? "buy" : "sell";
-    const impact = size / (mainReserve + size);
+    // Calibrate against the quote-side depth (reserveUsd / 2), matching every
+    // other pool. Using the full reserve here doubled AUR's effective depth.
+    const impact = size / (mainReserve / 2 + size);
     const sign = kind === "buy" ? 1 : -1;
     const noise = normal(tradeRng) * 0.00004;
     const price = priceUsd * (1 + sign * (impact + fee) + noise);
@@ -880,8 +905,13 @@ async function main() {
           })),
           size,
         );
-        const modelOut = modelAllocation.allocations.reduce((s, a) => s + a.outUsd, 0);
-        const model = (1 - modelOut / size) * 10_000;
+        // Jupiter's priceImpactPct is price impact, not the LP fee. Compare
+        // gross model output so the validation measures depth, not fee tiers.
+        const modelGross = modelAllocation.allocations.reduce(
+          (s, a) => s + a.outUsd / Math.max(0.0001, 1 - a.feeBps / 10_000),
+          0,
+        );
+        const model = (1 - modelGross / size) * 10_000;
         quotes.push({
           sizeUsd: size,
           jupiterImpactBps: impact,

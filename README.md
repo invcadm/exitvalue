@@ -78,7 +78,7 @@ npm run dev
 The app runs on the committed CoinGecko snapshot with **no key and no network**. That is the default. The picture above is the actual snapshot.
 
 ```bash
-npm test          # 18 math + property tests
+npm test          # 30 math, property and security tests
 npm run validate  # recompute the correctness report -> validation-report.md
 npm run build     # production build
 npm start
@@ -93,7 +93,13 @@ docker compose up --build
 # http://localhost:3000
 ```
 
-The compose file runs the snapshot demo and mounts `./data` for the decision log. For live mode, uncomment `COINGECKO_API_KEY` and `HELIUS_RPC_URL` in `docker-compose.yml` or pass them as environment variables. The image builds `better-sqlite3` on Debian bookworm and persists SQLite on the volume.
+The compose file runs the snapshot demo as a non-root user and persists SQLite in the named `exitvalue_data` volume. The runtime image keeps production dependencies only (`npm prune --omit=dev`) and builds `better-sqlite3` on Debian bookworm. For live mode, uncomment `COINGECKO_API_KEY` and `HELIUS_RPC_URL` in `docker-compose.yml` or pass them as environment variables.
+
+If you replace the named volume with a bind mount for inspection, make it writable by uid `1001` first:
+
+```bash
+mkdir -p data && sudo chown -R 1001:1001 data
+```
 
 ### Live mode
 
@@ -101,10 +107,11 @@ The compose file runs the snapshot demo and mounts `./data` for the decision log
 COINGECKO_API_KEY=...        # server-side only
 COINGECKO_API_BASE=https://pro-api.coingecko.com/api/v3
 USE_FIXTURES=0
+ENABLE_LIVE_INGEST=1         # explicit opt-in for paid upstream calls
 HELIUS_RPC_URL=https://...   # or SOLANA_RPC_URL
 ```
 
-Then paste a Solana wallet address on the landing page. The server ingests balances, top pools, 7-day tape, 90-day candles, top holders, and reconciles the result over RPC. Live snapshots are cached in SQLite for five minutes.
+Then paste a Solana wallet address on the landing page. Live ingest is disabled by default because it spends CoinGecko/Jupiter/RPC quota; keep it off for a public demo unless you put an edge limiter in front of the app. The server ingests balances, top pools, 7-day tape, 90-day candles, top holders, and reconciles the result over RPC. Live snapshots are cached in SQLite for five minutes.
 
 ![Live wallet](docs/screenshots/live-wallet.png)
 
@@ -115,6 +122,10 @@ Then paste a Solana wallet address on the landing page. The server ingests balan
 | `COINGECKO_API_KEY` | No (snapshot) / Yes (live) | Server-side CoinGecko Pro/Analyst key. Never exposed to the browser. |
 | `COINGECKO_API_BASE` | No | Defaults to `https://pro-api.coingecko.com/api/v3`. |
 | `USE_FIXTURES` | No | `1` forces the committed snapshot; no key also forces it. |
+| `ENABLE_LIVE_INGEST` | No | Explicit opt-in for paid live ingest. Defaults to off. |
+| `APP_ORIGIN` | No | Canonical origin for same-origin POST checks. Falls back to `NEXT_PUBLIC_APP_URL`. |
+| `TRUST_PROXY` | No | Set `1` only behind a proxy that sanitizes `X-Forwarded-*`. |
+| `JUPITER_ALLOWED_MINTS` | No | Comma-separated quote allowlist; defaults to SOL/WIF/TRUMP. |
 | `HELIUS_RPC_URL` / `SOLANA_RPC_URL` | Live reconciliation only | Read-only Solana JSON-RPC. |
 | `JUPITER_API_URL` | No | Defaults to the keyless `lite-api` quote endpoint. |
 | `JUPITER_API_KEY` | No | Optional for higher quote limits. |
@@ -187,7 +198,8 @@ The midpoint reference is important: using the previous fill directly is biased 
 ```
 minimise  Σ (impact_j(x_j) + fee_j + priority_bps) · x_j
 subject to Σ x_j = S,  0 ≤ x_j ≤ cap_j
-cap_j = participation · median_hourly_volume_j · horizon_hours
+cap_j = participation · hourly_volume_j · horizon_hours
+        (top-pool median where available; labeled 24h-mean fallback)
 ```
 
 Every pool's net output is concave, so equal marginal net price is optimal. Solve `a·D²/(D+x)² = λ` by bisection and clamp at the caps. The allocation is a policy, not a quote.
@@ -199,13 +211,13 @@ V_real(h) = Σ x_j · (1 − impact_j − fee_j − priority) − fixed
 VaR95     = −5th percentile of 90 daily portfolio returns
 CVaR95    = −mean of the tail at or below VaR95
 Runway    = monthly burn loop; stable first, then non-stables at the 30d cap
-            p10/p50/p90 from a 5-day block bootstrap, 36-month cap
+            p10/p50/p90 from a 5-day block bootstrap, default 36-month cap
 ```
 
 ### 5. Verdict rules (shown with inputs)
 
 - **RED** if 7-day realizable < 1 month of burn, or the largest long-tail token is >50% of the treasury and the position is >25% of its main pool, or 1-day VaR95 > 5% of the treasury.
-- **AMBER** if 7-day realizable < 3 months of burn, top-40 holders > 60%, or the Jupiter policy-size median error > 100 bps.
+- **AMBER** if 7-day realizable < 3 months of burn, top-40 holders > 60%, or the Jupiter policy-size median error > 100 bps. A rule that cannot be evaluated (short VaR history, missing holder data, no Jupiter cross-check) is shown as unchecked and keeps the verdict amber; it is never counted as a pass.
 - **GREEN** otherwise.
 
 The rules are not a score. They are explicit and testable, and every input is visible in the app.
@@ -230,7 +242,7 @@ The rules are not a score. They are explicit and testable, and every input is vi
 
 Every call is server-side and goes through one rate-limited client: a 5 rps token bucket, exponential backoff on 429/5xx, single-flight per key, stale-while-revalidate, and a stale-on-error fallback. Raw live responses are stored in SQLite for audit. The UI attributes CoinGecko on every page.
 
-**Known data quirk:** `/trades/range` repeats its first 300 rows when a cursor is supplied. The ingest dedupes by transaction hash before computing volume or calibration. Without that, the tape looked 12–17× larger than OHLCV.
+**Known data quirk:** `/trades/range` repeats its first 300 rows when a cursor is supplied. The ingest dedupes by transaction identity (hash, timestamp, side, volume and price) before computing volume or calibration. Without that, the tape looked 12–17× larger than OHLCV.
 
 **Known limitation:** for some long-tail pools the 300-fill window has fewer than 50 fills above $500, so depth falls back to the pool reserve. The UI labels every fallback. This is deliberately conservative.
 
@@ -240,7 +252,7 @@ Every call is server-side and goes through one rate-limited client: a 5 rps toke
 
 1. **Wallet connect + signed memo.** Phantom, Solflare or Backpack. The exact memo text is signed with ed25519. The server recomputes the SHA-256 hash, verifies the detached signature against the signer's public key, and only then writes the decision log. If the memo text changes, the old signature no longer verifies. No wallet extension? `npx tsx scripts/demo-sign.ts atlas-dao` generates an ephemeral keypair, signs, verifies, and shows the tamper rejection.
 2. **RPC reconciliation.** `getBalance` and `getParsedTokenAccountsByOwner` are compared with CoinGecko wallet balances. The validation panel shows every row; unresolved tokens stay visible. The demo wallet reconciles **10/10 within 0.5%**.
-3. **Jupiter quote validation.** A live executable quote is compared with the model at policy sizes. The panel says “live” only when the quote succeeds. The demo has **18 recorded quotes** across SOL, WIF and TRUMP with a **22.7 bps** median absolute error at policy sizes. The validation page also has a button for a fresh quote.
+3. **Jupiter quote validation.** A live executable quote is compared with the model at policy sizes. Jupiter's `priceImpactPct` excludes LP fees, so the comparison uses gross model output; the exit model still charges fees separately. The panel says “live” only when the quote succeeds. The demo has **18 recorded quotes** across SOL, WIF and TRUMP; the median absolute error is regenerated in `validation-report.md` after each fixture build.
 
 ![Live Jupiter check](docs/screenshots/validation-live.png)
 
@@ -254,10 +266,11 @@ Generated by `npm run validate`; full report in [`validation-report.md`](validat
 
 | Check | Result |
 |---|---|
-| Constant-product unit tests | 9/9 hand-computed assertions |
+| Constant-product unit tests | 10/10 hand-computed assertions |
 | Depth calibration tests | 4/4 (known depth recovered, thin-tape fallback, sanity band) |
-| Portfolio/property tests | 5/5 (monotone horizons, caps, CVaR ≥ VaR, stable par) |
-| Jupiter impact vs model | **22.7 bps** median at policy sizes; 23.0 bps across all 18 quotes |
+| Portfolio/property tests | 8/8 (monotone horizons, caps, CVaR ≥ VaR, stable par, input clamping) |
+| Security guards | 5/5 (same-origin, body cap, rate limit window) |
+| Jupiter impact vs model | **26.5 bps** median at policy sizes; 27.8 bps across all 18 quotes |
 | Balance reconciliation | **10/10** within 0.5% (CoinGecko vs Solana RPC) |
 | Price triangle | **10/10** inside 2% / 5% band |
 | Tape coverage vs OHLCV | **10/10** inside 0.25×–1.15× (sub-$100 fills excluded) |
@@ -277,7 +290,7 @@ The model is not used as an executable quote. At large sizes, routing and concen
 ## Assumptions (also in the app's assumptions drawer)
 
 1. Depth is calibrated from recent fills where the tape supports it; otherwise the pool reserve is used. IQR is shown. Concentrated liquidity is approximated as effective constant-product depth.
-2. The exit participation cap defaults to 5% of **median hourly volume**, not trailing 24h volume. Capacity scales linearly with the horizon.
+2. The exit participation cap defaults to 5% of **hourly volume**, using the median of the top pool's hourly OHLCV where available and the 24h mean as a labeled fallback for secondary pools. It is not trailing 24h volume. Capacity scales linearly with the horizon.
 3. Fees use the pool's stated tier where available, 30 bps fallback. Priority defaults to 5 bps; fixed cost is $0.05 per token.
 4. Stablecoins are treated at par minus 2 bps and are not volume-capped. A depeg is an explicit stress scenario, not a base case.
 5. Historical depth is inferred from current reserves plus candle volume; liquidity events are not generally available on Solana.
@@ -321,6 +334,18 @@ npm run fixtures
 This fetches wallet balances, pools, 7-day tape, 90-day candles, holders and live Jupiter quotes, calibrates depth, reconciles RPC balances, and writes `src/fixtures/demo.json`. It is a build-time tool; the app never calls it.
 
 ---
+
+## Security posture
+
+- **Server-only secrets.** `COINGECKO_API_KEY`, `HELIUS_RPC_URL` and `JUPITER_API_KEY` are read only on the server. No key is `NEXT_PUBLIC_`, logged, returned by `/api/health`, or stored in SQLite. `npm audit` reports **0 vulnerabilities**.
+- **API boundaries.** Zod validates every JSON body. POST endpoints reject cross-origin browser requests, require `application/json`, stream bodies through a hard byte ceiling, and apply both per-client and process-wide rate limits (3–20 requests/minute depending on cost). Public page renders are middleware-limited, the risk report is cached, and bootstrap paths are capped at 3,000.
+- **Live ingest is opt-in.** `ENABLE_LIVE_INGEST` defaults to off. When off, arbitrary page URLs cannot spend CoinGecko/Jupiter/RPC quota. When on, a global 30-per-10-minute ingest budget remains as a backstop.
+- **No custody.** The app never builds or sends a transaction. The only wallet action is `signMessage`; the server verifies the detached ed25519 signature, requires the memo's `Treasury id` line to match the submitted treasury, and stores the decision. A changed memo invalidates the signature.
+- **Storage.** SQLite runs in WAL mode, uses parameterized Drizzle queries, retains at most 200 live snapshots, 2,000 raw responses, 100 signed memos per treasury and 1,000 quotes, and ignores the database in git. Signatures are unique per treasury.
+- **Transport/browser headers.** `X-Content-Type-Options`, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `base-uri 'self'`, `object-src 'none'`, HSTS, a strict referrer policy and a restrictive permissions policy are set in `next.config.mjs`. `X-Powered-By` is disabled.
+- **Container.** The Docker image runs as a non-root uid `1001` user, stores SQLite in a named volume and has a healthcheck. For a bind mount, `chown` the directory to uid `1001`.
+
+The in-process limiter is best-effort; a public deployment should place a real edge/WAF limiter in front of it. The app is a read-only analytics demo, not a trading system.
 
 ## Attribution
 

@@ -26,6 +26,7 @@ export type LiquidityPool = {
   feeBps: number;
   volume24hUsd: number;
   medianHourlyVolumeUsd: number;
+  volumeBasis?: "median" | "mean";
   clmm: boolean;
   method: string;
   tradesUsed: number;
@@ -277,6 +278,7 @@ export function LiquidityMap({
                       <div className="flex gap-4 font-mono text-[10px] text-faint">
                         <span>fee {(p.feeBps / 100).toFixed(2)}%</span>
                         <span>vol24 {fmtUsd(p.volume24hUsd)}</span>
+                        <span>{p.volumeBasis === "median" ? "median/hr" : "mean/hr"} {fmtUsd(p.medianHourlyVolumeUsd)}</span>
                         <span className="text-muted">reserve {fmtUsd(p.reserveUsd)}</span>
                       </div>
                     </div>
@@ -399,7 +401,7 @@ export function LiquidityMap({
               {token.daysToExitHalf > 9000 ? ">30y" : `${token.daysToExitHalf.toFixed(1)}d`}
             </p>
             <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
-              to exit 50% of {token.symbol} at {assumptions.participationPct}% of median hourly
+              to exit 50% of {token.symbol} at {assumptions.participationPct}% of hourly
               volume. Full position:{" "}
               {token.daysToExitHalf > 9000 ? ">30y" : `${(token.daysToExitHalf * 2).toFixed(1)}d`}.
             </p>

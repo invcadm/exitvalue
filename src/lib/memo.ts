@@ -6,29 +6,57 @@ import { PublicKey } from "@solana/web3.js";
 import { fmtPctRaw, fmtUsdExact } from "@/lib/format";
 import type { RiskReport, TreasurySnapshot, ValidationSummary } from "@/lib/types";
 
-function ruleLine(pass: boolean, level: string, label: string, detail: string): string {
-  return `- [${pass ? "PASS" : "FAIL"}] ${level.toUpperCase()} ${label} — ${detail}`;
+function cleanText(value: unknown, max = 160): string {
+  return String(value ?? "")
+    .replace(/[\u0000-\u001F\u007F]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, max);
+}
+
+function ruleLine(
+  pass: boolean,
+  level: string,
+  available: boolean,
+  label: string,
+  detail: string,
+): string {
+  const status = !available ? "N/A" : pass ? "PASS" : "FAIL";
+  return `- [${status}] ${level.toUpperCase()} ${cleanText(label, 120)} — ${cleanText(detail, 400)}`;
 }
 
 export function buildMemo(
   treasury: TreasurySnapshot,
   report: RiskReport,
-  validation: ValidationSummary,
+  validation: ValidationSummary | null,
 ): string {
   const one = report.realizable["1"];
   const three = report.realizable["3"];
   const seven = report.realizable["7"];
   const thirty = report.realizable["30"];
-  const top = report.tokens[0];
+  const ranked = [...report.tokens].sort((a, b) => b.valueUsd - a.valueUsd);
+  const priceRows = treasury.holdings.map((h) => ({
+    pass:
+      h.token.priceTriangle.maxDivergencePct <=
+      (h.token.category === "longtail" ? 5 : 2),
+  }));
+  const pricePass = priceRows.filter((r) => r.pass).length;
+  const balanceMatches = (treasury.reconciliation ?? []).filter((r) => r.status === "match").length;
+  const balanceTotal = (treasury.reconciliation ?? []).length;
+  const asOf = Number.isNaN(new Date(treasury.fetchedAt).getTime())
+    ? report.generatedAt
+    : treasury.fetchedAt;
   const lines: string[] = [
     "EXITVALUE RISK MEMO v1",
     "================================",
-    `Treasury: ${treasury.name}`,
-    `Treasury id: ${treasury.id}`,
-    treasury.address ? `Address: ${treasury.address}` : "Address: n/a (hypothetical treasury)",
-    `As of: ${new Date(report.generatedAt).toISOString()}`,
+    `Treasury: ${cleanText(treasury.name, 120)}`,
+    `Treasury id: ${cleanText(treasury.id, 80)}`,
+    treasury.address
+      ? `Address: ${cleanText(treasury.address, 80)}`
+      : "Address: n/a (hypothetical treasury)",
+    `As of: ${new Date(asOf).toISOString()}`,
     `Data: CoinGecko Onchain API${treasury.source === "hypothetical" ? " (recorded snapshot)" : ""}`,
-    `Verdict: ${report.verdict.level.toUpperCase()} — ${report.verdict.headline}`,
+    `Verdict: ${report.verdict.level.toUpperCase()} — ${cleanText(report.verdict.headline, 400)}`,
     "",
     "EXIT VALUE",
     "----------",
@@ -41,19 +69,19 @@ export function buildMemo(
     "",
     "CONCENTRATION",
     "-------------",
-    `Top holding:             ${report.concentration.topTokenSymbol} ${report.concentration.topTokenPct.toFixed(1)}% of marked`,
-    `Largest long-tail:       ${report.concentration.topLongtailSymbol} ${report.concentration.topLongtailPct.toFixed(1)}% of marked`,
-    `Own share of top pool:   ${report.concentration.topPoolSharePct.toFixed(1)}% (${report.concentration.topPoolTokenSymbol})`,
-    `Top-40 holders:          ${report.concentration.top40Known ? `${report.concentration.top40HolderPct.toFixed(1)}% (${report.concentration.top40TokenSymbol})` : "n/a"}`,
+    `Top holding:             ${cleanText(report.concentration.topTokenSymbol, 40)} ${report.concentration.topTokenPct.toFixed(1)}% of marked`,
+    `Largest long-tail:       ${cleanText(report.concentration.topLongtailSymbol, 40)} ${report.concentration.topLongtailPct.toFixed(1)}% of marked`,
+    `Own share of top pool:   ${report.concentration.topPoolSharePct.toFixed(1)}% (${cleanText(report.concentration.topPoolTokenSymbol, 40)})`,
+    `Top-40 holders:          ${report.concentration.top40Known ? `${report.concentration.top40HolderPct.toFixed(1)}% (${cleanText(report.concentration.top40TokenSymbol, 40)})` : "n/a"}`,
     `HHI / effective N:       ${report.concentration.hhi.toFixed(3)} / ${report.concentration.effectiveN.toFixed(2)}`,
     "",
     "HISTORICAL RISK",
     "---------------",
     `Observations:            ${report.var.observations} daily closes`,
-    `1-day VaR95:             ${fmtPctRaw(report.var.var95Pct * 100, 2)}  (${fmtUsdExact(report.var.var95Usd)})`,
-    `1-day CVaR95:            ${fmtPctRaw(report.var.cvar95Pct * 100, 2)}  (${fmtUsdExact(report.var.cvar95Usd)})`,
-    `Worst 7-day window:      ${fmtPctRaw(report.var.worst7dPct * 100, 2)}`,
-    `Annualised vol:          ${fmtPctRaw(report.var.volAnnualPct * 100, 1)}`,
+    `1-day VaR95:             ${report.var.available ? `${fmtPctRaw(report.var.var95Pct * 100, 2)}  (${fmtUsdExact(report.var.var95Usd)})` : "n/a (insufficient history)"}`,
+    `1-day CVaR95:            ${report.var.available ? `${fmtPctRaw(report.var.cvar95Pct * 100, 2)}  (${fmtUsdExact(report.var.cvar95Usd)})` : "n/a"}`,
+    `Worst 7-day window:      ${report.var.available ? fmtPctRaw(report.var.worst7dPct * 100, 2) : "n/a"}`,
+    `Annualised vol:          ${report.var.available ? fmtPctRaw(report.var.volAnnualPct * 100, 1) : "n/a"}`,
     "VaR is historical, not a forecast. Scenario shocks are explicit, not probabilities.",
     "",
     "RUNWAY",
@@ -66,13 +94,15 @@ export function buildMemo(
     "",
     "VERDICT RULES",
     "-------------",
-    ...report.verdict.rules.map((r) => ruleLine(r.pass, r.level, r.label, r.detail)),
+    ...report.verdict.rules.map((r) =>
+      ruleLine(r.pass, r.level, r.available, r.label, r.detail),
+    ),
     "",
     "ASSUMPTIONS",
     "-----------",
-    `Participation cap:       ${report.assumptions.participationPct}% of median hourly volume`,
+    `Participation cap:       ${report.assumptions.participationPct}% of hourly volume (median where available)`,
     `Priority cost:           ${report.assumptions.priorityBps} bps`,
-    `Fixed cost:              ${fmtUsdExact(report.assumptions.fixedTxCostUsd)} per token`,
+    `Fixed cost:              $${report.assumptions.fixedTxCostUsd.toFixed(2)} per token`,
     `VaR confidence:          ${fmtPctRaw(report.assumptions.varConfidence * 100, 0)}`,
     `Bootstrap:               ${report.runway.paths.toLocaleString()} paths, ${report.assumptions.bootstrapBlockDays}-day blocks`,
     "Depth is calibrated from recent fills where the tape supports it; otherwise the pool reserve is used and labeled.",
@@ -80,26 +110,28 @@ export function buildMemo(
     "",
     "VALIDATION",
     "----------",
-    `Jupiter median error:    ${validation.policyMedianAbsErrorBps.toFixed(0)} bps at policy sizes; ${validation.medianAbsErrorBps.toFixed(0)} bps across all sizes`,
-    `Quotes checked:          ${validation.quotes.length}`,
-    `Balance reconciliation:  ${validation.balanceRows.filter((r) => r.status === "match").length}/${validation.balanceRows.length} within 0.5%`,
-    `Price triangle:          ${validation.priceRows.filter((r) => r.status === "pass").length}/${validation.priceRows.length} inside band`,
+    validation
+      ? `Jupiter median error:    ${validation.policyMedianAbsErrorBps.toFixed(0)} bps at policy sizes; ${validation.medianAbsErrorBps.toFixed(0)} bps across all sizes (committed demo validation)`
+      : "Jupiter median error:    n/a (live snapshot has no per-treasury Jupiter cross-check)",
+    `Quotes checked:          ${validation ? validation.quotes.length : "n/a"}`,
+    `Balance reconciliation:  ${balanceTotal > 0 ? `${balanceMatches}/${balanceTotal} within 0.5%` : "n/a (no RPC rows)"}`,
+    `Price triangle:          ${pricePass}/${priceRows.length} inside band`,
     "",
     "TOP HOLDINGS",
     "------------",
-    ...report.tokens
+    ...ranked
       .slice(0, 8)
       .map(
         (t) =>
-          `- ${t.symbol}: ${fmtUsdExact(t.valueUsd)} marked, ${t.weightPct.toFixed(1)}% of treasury, ${t.ownPoolSharePct.toFixed(1)}% of ${t.topPoolName}, ${t.daysToExitHalf > 9000 ? ">30y" : `${t.daysToExitHalf.toFixed(1)}d`} to exit half`,
+          `- ${cleanText(t.symbol, 40)}: ${fmtUsdExact(t.valueUsd)} marked, ${t.weightPct.toFixed(1)}% of treasury, ${t.ownPoolSharePct.toFixed(1)}% of ${cleanText(t.topPoolName, 80)}, ${t.daysToExitHalf > 9000 ? ">30y" : `${t.daysToExitHalf.toFixed(1)}d`} to exit half`,
       ),
     "",
-    `Top holding: ${top?.symbol ?? "—"}`,
+    `Top holding: ${cleanText(report.concentration.topTokenSymbol, 40)} ${report.concentration.topTokenPct.toFixed(1)}% of marked`,
     "",
     "DISCLAIMER",
     "----------",
     "Read-only risk estimate. No transactions, no custody, no funds moved. Not investment advice.",
-    "Values are model outputs, not executable quotes. The signature is an audit receipt for this memo, not an approval to trade.",
+    "Values are model outputs, not executable quotes. The signature is an audit receipt for this memo, not an approval to trade, and it does not prove control of the treasury.",
   ];
   return lines.join("\n");
 }

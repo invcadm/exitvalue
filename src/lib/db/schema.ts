@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const treasurySnapshots = sqliteTable(
   "treasury_snapshots",
@@ -55,7 +55,11 @@ export const decisionLog = sqliteTable(
     verified: integer("verified", { mode: "boolean" }).notNull().default(false),
     payload: text("payload", { mode: "json" }).$type<unknown>().notNull(),
   },
-  (t) => [index("decision_treasury_idx").on(t.treasuryId, t.createdAt)],
+  (t) => [
+    index("decision_treasury_idx").on(t.treasuryId, t.createdAt),
+    index("decision_created_idx").on(t.createdAt),
+    uniqueIndex("decision_sig_uq").on(t.treasuryId, t.signature),
+  ],
 );
 
 export const jupiterQuotes = sqliteTable(

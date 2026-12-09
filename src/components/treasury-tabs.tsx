@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { QueryLink } from "@/components/query-link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
@@ -20,7 +20,7 @@ export function TreasuryTabs({ id }: { id: string }) {
         const href = `${base}${tab.href}`;
         const active = tab.href === "" ? pathname === base : pathname.startsWith(href);
         return (
-          <Link
+          <QueryLink
             key={tab.href}
             href={href}
             className={`relative flex h-10 shrink-0 items-center px-3 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
@@ -29,7 +29,7 @@ export function TreasuryTabs({ id }: { id: string }) {
           >
             {tab.label}
             {active ? <span className="absolute inset-x-2 bottom-0 h-px bg-orange" /> : null}
-          </Link>
+          </QueryLink>
         );
       })}
     </nav>

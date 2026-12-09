@@ -58,7 +58,7 @@ Point at the runway fan (p10/p50/p90) and the VaR contribution table.
 **Action:** click **Validation**.
 
 **Say:**
-> "This is the part that matters for 'numbers right'. Eighteen live Jupiter quotes across SOL, WIF and TRUMP. Median absolute error at policy sizes: 22.7 basis points. Every point is on the chart; the large-size divergences are shown, not hidden."
+> "This is the part that matters for 'numbers right'. Eighteen live Jupiter quotes across SOL, WIF and TRUMP. Median absolute error at policy sizes: 26.5 basis points. Every point is on the chart; the large-size divergences are shown, not hidden."
 
 Point at the scatter and the table.
 

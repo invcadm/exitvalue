@@ -15,7 +15,7 @@ export default function Error({
       <p className="eyebrow">Something broke</p>
       <h1 className="mt-3 font-display text-3xl tracking-[-0.05em]">The cockpit hit turbulence.</h1>
       <p className="mt-3 max-w-md text-[12px] leading-relaxed text-muted">
-        {error.message || "An unexpected error occurred while computing the treasury."}
+        An unexpected error occurred while computing the treasury. No transaction was created.
       </p>
       <div className="mt-6 flex gap-2">
         <button type="button" onClick={reset} className="btn-primary">

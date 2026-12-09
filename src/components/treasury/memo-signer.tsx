@@ -196,7 +196,8 @@ export function MemoSigner({
           <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-green" />
           <p className="text-[9px] leading-relaxed text-faint">
             Read-only. No custody, no transaction, no funds moved. The signature is an audit receipt
-            for the memo text, not an approval to trade.
+            for the memo text, not an approval to trade, and it does not prove control of the
+            treasury.
           </p>
         </div>
       </Panel>

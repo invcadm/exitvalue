@@ -125,9 +125,10 @@ export function allocateAcrossPools(
   pools: AllocationPool[],
   targetUsd: number,
 ): { allocations: PoolAllocation[]; capacityUsd: number; fullyAllocated: boolean } {
+  const requested = Number.isFinite(targetUsd) && targetUsd > 0 ? targetUsd : 0;
   const usable = pools.filter((p) => p.capUsd > 0 && p.depthUsd > 0);
   const capacityUsd = usable.reduce((s, p) => s + p.capUsd, 0);
-  const target = Math.max(0, Math.min(targetUsd, capacityUsd));
+  const target = Math.max(0, Math.min(requested, capacityUsd));
 
   if (target <= 0 || usable.length === 0) {
     return {
@@ -141,7 +142,7 @@ export function allocateAcrossPools(
         outUsd: 0,
       })),
       capacityUsd,
-      fullyAllocated: targetUsd <= capacityUsd + 1e-9,
+      fullyAllocated: requested <= capacityUsd + 1e-9,
     };
   }
 
@@ -160,7 +161,7 @@ export function allocateAcrossPools(
         };
       }),
       capacityUsd,
-      fullyAllocated: false,
+      fullyAllocated: requested <= capacityUsd + 1e-9,
     };
   }
 
@@ -228,7 +229,7 @@ export function allocateAcrossPools(
         },
     ),
     capacityUsd,
-    fullyAllocated: targetUsd <= capacityUsd + 1e-9,
+    fullyAllocated: requested <= capacityUsd + 1e-9,
   };
 }
 

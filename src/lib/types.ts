@@ -38,6 +38,8 @@ export type PoolSnapshot = {
   feeBps: number;
   volume24hUsd: number;
   medianHourlyVolumeUsd: number;
+  /** Whether the hourly volume above is a median or a 24h mean. */
+  volumeBasis?: "median" | "mean";
   createdAt?: string;
   clmm: boolean;
   /** Effective USD depth used by the constant-product approximation. */
@@ -153,6 +155,7 @@ export type ExitLeg = {
 export type HorizonExit = {
   horizonDays: number;
   requestedUsd: number;
+  /** Notional actually sold in this horizon, not the unused policy cap. */
   capacityUsd: number;
   realizableUsd: number;
   haircutUsd: number;
@@ -201,6 +204,8 @@ export type VarContribution = {
 export type VarResult = {
   windowDays: number;
   observations: number;
+  /** False when there are fewer than 10 aligned daily observations. */
+  available: boolean;
   confidence: number;
   var95Pct: number;
   cvar95Pct: number;

@@ -14,6 +14,7 @@ export function VerdictBanner({ report }: { report: RiskReport }) {
   const text = level === "red" ? "text-red" : level === "amber" ? "text-amber" : "text-green";
   const failedRed = report.verdict.rules.filter((r) => r.level === "red" && !r.pass);
   const failedAmber = report.verdict.rules.filter((r) => r.level === "amber" && !r.pass);
+  const unchecked = report.verdict.rules.filter((r) => !r.available).length;
 
   return (
     <div className={`rounded-xl border p-4 sm:p-5 ${tone}`}>
@@ -27,7 +28,10 @@ export function VerdictBanner({ report }: { report: RiskReport }) {
               <span className={`font-mono text-[11px] font-semibold uppercase tracking-[0.18em] ${text}`}>
                 Verdict {level}
               </span>
-              <RiskPill level={level}>{failedRed.length} red · {failedAmber.length} amber</RiskPill>
+              <RiskPill level={level}>
+                {failedRed.length} red · {failedAmber.length} amber
+                {unchecked > 0 ? ` · ${unchecked} unchecked` : ""}
+              </RiskPill>
             </div>
             <p className="mt-1.5 max-w-3xl font-display text-lg leading-tight tracking-[-0.03em] sm:text-xl">
               {report.verdict.headline}
@@ -40,8 +44,13 @@ export function VerdictBanner({ report }: { report: RiskReport }) {
                 <Flag key={r.id} tone="amber">{r.label}</Flag>
               ))}
               {!failedRed.length && !failedAmber.length ? (
-                <Flag tone="green">All six rules pass</Flag>
+                <Flag tone={unchecked > 0 ? "amber" : "green"}>
+                  {unchecked > 0
+                    ? `${6 - unchecked}/6 rules checked`
+                    : "All six rules pass"}
+                </Flag>
               ) : null}
+              {unchecked > 0 ? <Flag tone="amber">{unchecked} not checked</Flag> : null}
             </div>
           </div>
         </div>

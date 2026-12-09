@@ -105,4 +105,10 @@ describe("water-filling allocation", () => {
     const single = netOut(target, pools[0].depthUsd, pools[0].feeBps);
     expect(split).toBeGreaterThan(single);
   });
+
+  it("returns a zero allocation for a non-finite target", () => {
+    const result = allocateAcrossPools(pools, Number.NaN);
+    expect(result.allocations.every((a) => a.notionalUsd === 0)).toBe(true);
+    expect(result.capacityUsd).toBe(3_600_000);
+  });
 });

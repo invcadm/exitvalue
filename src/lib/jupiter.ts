@@ -3,6 +3,25 @@ import { z } from "zod";
 
 export const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 
+/**
+ * The public quote panel only needs the validation tokens. Restricting the
+ * mint set keeps an unauthenticated route from becoming a general Jupiter
+ * proxy. Operators can extend it with JUPITER_ALLOWED_MINTS.
+ */
+export const DEFAULT_ALLOWED_MINTS = [
+  "So11111111111111111111111111111111111111112",
+  "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+  "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+];
+
+export function allowedJupiterMints(): Set<string> {
+  const configured = process.env.JUPITER_ALLOWED_MINTS?.trim();
+  const values = configured
+    ? configured.split(",").map((value) => value.trim()).filter(Boolean)
+    : DEFAULT_ALLOWED_MINTS;
+  return new Set(values);
+}
+
 const QuoteSchema = z
   .object({
     inputMint: z.string(),
@@ -29,8 +48,18 @@ export type JupiterQuote = {
 };
 
 type CacheEntry = { value: JupiterQuote; at: number };
+const MAX_CACHE_ENTRIES = 300;
 const cache = new Map<string, CacheEntry>();
 const TTL = 30_000;
+
+function cacheSet(key: string, entry: CacheEntry): void {
+  cache.delete(key);
+  if (cache.size >= MAX_CACHE_ENTRIES) {
+    const oldest = cache.keys().next().value;
+    if (oldest !== undefined) cache.delete(oldest);
+  }
+  cache.set(key, entry);
+}
 
 export async function fetchJupiterQuote(input: {
   inputMint: string;
@@ -62,18 +91,23 @@ export async function fetchJupiterQuote(input: {
     throw new Error(`Jupiter ${res.status}: ${(await res.text()).slice(0, 200)}`);
   }
   const parsed = QuoteSchema.parse(await res.json());
+  const priceImpactPct = Number(parsed.priceImpactPct);
+  const swapUsdValue = Number(parsed.swapUsdValue ?? 0);
+  if (!Number.isFinite(priceImpactPct) || priceImpactPct < 0) {
+    throw new Error("Jupiter returned an invalid price impact.");
+  }
   const quote: JupiterQuote = {
     inputMint: parsed.inputMint,
     outputMint: parsed.outputMint,
     inAmount: parsed.inAmount,
     outAmount: parsed.outAmount,
-    priceImpactPct: Number(parsed.priceImpactPct),
-    swapUsdValue: Number(parsed.swapUsdValue ?? 0),
+    priceImpactPct,
+    swapUsdValue: Number.isFinite(swapUsdValue) && swapUsdValue >= 0 ? swapUsdValue : 0,
     routes: parsed.routePlan?.length ?? 0,
     fetchedAt: Date.now(),
     source: "jupiter",
   };
-  cache.set(key, { value: quote, at: Date.now() });
+  cacheSet(key, { value: quote, at: Date.now() });
   return quote;
 }
 

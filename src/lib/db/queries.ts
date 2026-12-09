@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { desc, eq } from "drizzle-orm";
-import { getDb } from "./index";
+import { getDb, getSqlite } from "./index";
 import {
   assumptions,
   decisionLog,
@@ -31,6 +31,17 @@ export function saveTreasurySnapshot(snapshot: TreasurySnapshot): void {
         payload: values.payload,
       },
     })
+    .run();
+  // A live snapshot is a cache. Keep one day and a hard row cap, not an
+  // ever-growing table of every address ever pasted into the demo.
+  const sqlite = getSqlite();
+  sqlite
+    .prepare("DELETE FROM treasury_snapshots WHERE fetched_at < ?")
+    .run(Date.now() - 86_400_000);
+  sqlite
+    .prepare(
+      "DELETE FROM treasury_snapshots WHERE id NOT IN (SELECT id FROM treasury_snapshots ORDER BY fetched_at DESC LIMIT 200)",
+    )
     .run();
 }
 
@@ -97,6 +108,19 @@ export function saveDecision(payload: MemoPayload): void {
       payload,
     })
     .run();
+  // Per-treasury retention, not a global newest-N delete. One treasury's spam
+  // cannot evict another treasury's signed decisions.
+  getSqlite()
+    .prepare(
+      `DELETE FROM decision_log WHERE id IN (
+         SELECT id FROM (
+           SELECT id, ROW_NUMBER() OVER (
+             PARTITION BY treasury_id ORDER BY created_at DESC
+           ) AS rn FROM decision_log
+         ) WHERE rn > 100
+       )`,
+    )
+    .run();
 }
 
 export function listDecisions(treasuryId: string): MemoPayload[] {
@@ -127,6 +151,11 @@ export function logRawResponse(
       fetchedAt: Date.now(),
     })
     .run();
+  getSqlite()
+    .prepare(
+      "DELETE FROM raw_responses WHERE id NOT IN (SELECT id FROM raw_responses ORDER BY fetched_at DESC LIMIT 2000)",
+    )
+    .run();
 }
 
 export function saveJupiterQuote(
@@ -145,5 +174,10 @@ export function saveJupiterQuote(
       quotedAt: Date.now(),
       payload,
     })
+    .run();
+  getSqlite()
+    .prepare(
+      "DELETE FROM jupiter_quotes WHERE id NOT IN (SELECT id FROM jupiter_quotes ORDER BY quoted_at DESC LIMIT 1000)",
+    )
     .run();
 }

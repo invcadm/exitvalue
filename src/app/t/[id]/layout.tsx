@@ -14,7 +14,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   try {
-    const treasury = await loadTreasury(decodeURIComponent(id));
+    const treasury = await loadTreasury(id);
     return {
       title: `${treasury.name} — exit risk`,
       description: treasury.description,
@@ -34,9 +34,12 @@ export default async function TreasuryLayout({
   const { id } = await params;
   let treasury;
   try {
-    treasury = await loadTreasury(decodeURIComponent(id));
+    treasury = await loadTreasury(id);
   } catch (err) {
-    if (err instanceof TreasuryNotFoundError) notFound();
+    if (err instanceof TreasuryNotFoundError) {
+      if (err.code === "upstream") throw err;
+      notFound();
+    }
     throw err;
   }
 

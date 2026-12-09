@@ -14,7 +14,7 @@ import { computeRisk } from "@/lib/engine/portfolio";
 import { fmtPctRaw, fmtUsd, fmtUsdExact } from "@/lib/format";
 import type { RiskReport } from "@/lib/types";
 
-export const dynamic = "force-dynamic";
+
 
 function preview(id: string): { report: RiskReport; name: string; description: string; address?: string } | null {
   const treasury = hydratePreset(id);
@@ -214,7 +214,7 @@ export default function HomePage() {
                 <span className="size-1 rounded-full bg-line2" />
                 <span><span className="text-ink">{fmtUsd(thirty.realizableUsd)}</span> 30d</span>
                 <span className="size-1 rounded-full bg-line2" />
-                <span><span className="text-ink">{fmtPctRaw(report.var.var95Pct * 100, 1)}</span> VaR95</span>
+                <span><span className="text-ink">{report.var.available ? fmtPctRaw(report.var.var95Pct * 100, 1) : "n/a"}</span> VaR95</span>
                 <span className="size-1 rounded-full bg-line2" />
                 <span>No key needed</span>
               </div>
@@ -289,7 +289,7 @@ export default function HomePage() {
               },
               {
                 title: "Exit capacity",
-                body: "The notional that fits through the pools in a horizon at 5% of median hourly volume.",
+                body: "The notional that fits through the pools in a horizon at 5% of hourly volume.",
               },
               {
                 title: "Realizable value",
@@ -428,7 +428,7 @@ export default function HomePage() {
                     </div>
                     <div>
                       <p className="label">VaR95 / 1d</p>
-                      <p className="mt-1 font-mono text-[12px] num">{fmtPctRaw(r.var.var95Pct * 100, 1)}</p>
+                      <p className="mt-1 font-mono text-[12px] num">{r.var.available ? fmtPctRaw(r.var.var95Pct * 100, 1) : "n/a"}</p>
                     </div>
                     <div>
                       <p className="label">Runway p50</p>
@@ -478,7 +478,7 @@ export default function HomePage() {
               { label: "Jupiter median", value: `${validation.policyMedianAbsErrorBps.toFixed(0)} bps`, sub: "3 tokens × 6 sizes" },
               { label: "Balance reconciliation", value: `${validation.balanceRows.filter((r) => r.status === "match").length}/${validation.balanceRows.length}`, sub: "CoinGecko vs Solana RPC" },
               { label: "Price triangle", value: `${validation.priceRows.filter((r) => r.status === "pass").length}/${validation.priceRows.length}`, sub: "inside 2% / 5% band" },
-              { label: "Tests", value: "18 / 18", sub: "AMM + calibration + property" },
+              { label: "Tests", value: "30 / 30", sub: "AMM + calibration + property + security" },
             ].map((s) => (
               <div key={s.label} className="rounded-xl border border-line bg-white p-4 shadow-[0_1px_2px_rgba(11,13,18,0.04)]">
                 <p className="label">{s.label}</p>
@@ -514,13 +514,13 @@ export default function HomePage() {
           <pre className="dark-code overflow-x-auto rounded-xl border border-ink p-5 font-mono text-[11px] leading-[1.8] shadow-[0_20px_50px_-30px_rgba(11,13,18,0.5)]">
 {`$ npm run validate
 
-Jupiter median: 22.7 bps (policy) / 23.0 bps (all)
+Jupiter median: 26.5 bps (policy) / 27.8 bps (all)
 Balance: 10/10; price: 10/10; tape: 10/10
 Failures: 0; warnings: 0
 
 $ npm test
-Test Files  3 passed (3)
-Tests       18 passed (18)`}
+Test Files  4 passed (4)
+Tests       30 passed (30)`}
           </pre>
         </div>
       </section>

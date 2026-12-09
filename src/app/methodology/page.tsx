@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, CheckCircle2, FlaskConical, Github, LockKeyhole, Wallet } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, FlaskConical, Github, LockKeyhole, ShieldCheck, Wallet } from "lucide-react";
 import { DataRow, Flag, Panel, SectionTitle } from "@/components/ui";
 import { buildValidationSummary } from "@/lib/fixtures";
 
@@ -116,14 +116,15 @@ fall back to D = pool reserve and label it.`}
 {`minimise  Σ (impact_j(x_j) + fee_j + priority_bps) · x_j
 subject to Σ x_j = S,  0 ≤ x_j ≤ cap_j
 
-cap_j = participation · median_hourly_volume_j · horizon_hours
+cap_j = participation · hourly_volume_j · horizon_hours
 
 Each pool's net output is concave, so equal marginal net price is
 optimal. Solve a·D²/(D+x)² = λ by bisection, clamp at caps.`}
               </pre>
               <p className="mt-2 text-[11px] leading-relaxed text-faint">
-                The allocation is a policy, not a quote. The cap is the share of median hourly
-                volume you are willing to be; it is not the pool reserve.
+                The allocation is a policy, not a quote. The cap is the share of hourly volume
+                you are willing to be; it is not the pool reserve. The top pool uses the median
+                hourly OHLCV, secondary pools use a labeled 24h-mean fallback.
               </p>
             </Panel>
 
@@ -139,7 +140,7 @@ worst 7d   = minimum rolling 7-day compounded return
 
 Runway     = monthly loop: burn b, stable bucket S, then sell
              non-stables subject to the exit model and the 30d cap.
-             p10/p50/p90 from 5-day block bootstrap, 36-month cap.`}
+             p10/p50/p90 from 5-day block bootstrap, default 36-month cap.`}
               </pre>
             </Panel>
           </div>
@@ -193,8 +194,9 @@ Runway     = monthly loop: burn b, stable bucket S, then sell
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             <span className="pill pill-green"><CheckCircle2 className="size-3" /> {v.quotes.length} Jupiter quotes</span>
-            <span className="pill pill-green"><FlaskConical className="size-3" /> 9 AMM tests</span>
-            <span className="pill pill-green"><LockKeyhole className="size-3" /> 6 property tests</span>
+            <span className="pill pill-green"><FlaskConical className="size-3" /> 10 AMM tests</span>
+            <span className="pill pill-green"><LockKeyhole className="size-3" /> 8 property tests</span>
+            <span className="pill pill-green"><ShieldCheck className="size-3" /> 5 security guards</span>
           </div>
         </section>
 
@@ -239,7 +241,7 @@ If the memo changes, the hash changes and the old signature no longer verifies.`
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <Panel className="p-4">
               <DataRow label="Depth source" value="Tape median or reserve" hint="IQR shown; fallback labeled" />
-              <DataRow label="Participation" value="5% of median hourly volume" hint="not trailing 24h; scales with horizon" />
+              <DataRow label="Participation" value="5% of hourly volume" hint="top-pool median where available; scales with horizon" />
               <DataRow label="Fees" value="Pool tier or 30 bps fallback" />
               <DataRow label="Priority / fixed" value="5 bps / $0.05" />
               <DataRow label="Stablecoins" value="Par minus 2 bps" hint="depeg is a scenario" />
@@ -247,7 +249,7 @@ If the memo changes, the hash changes and the old signature no longer verifies.`
             </Panel>
             <Panel className="p-4">
               <DataRow label="VaR window" value="90 daily closes" hint="historical, not a forecast" />
-              <DataRow label="Bootstrap" value="5-day blocks, 3,000 paths" hint="36-month cap" />
+              <DataRow label="Bootstrap" value="5-day blocks, 3,000 paths" hint="default 36-month cap" />
               <DataRow label="CLMM" value="Effective constant product" hint="IQR + Jupiter check" />
               <DataRow label="Funding APR" value="8h interval when used" hint="stretch only; not in core" />
               <DataRow label="RWA" value="Not shipped" hint="no non-circular reference in time" />

@@ -5,6 +5,11 @@ node_modules
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+id_rsa*
+id_ed25519*
 data
 .probe
 docs

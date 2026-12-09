@@ -27,14 +27,17 @@ export default async function MemoPage({
   const q = queryToParams(sp);
   let treasury;
   try {
-    treasury = await loadTreasury(decodeURIComponent(id), q.participation, q.burn, q.paths);
+    treasury = await loadTreasury(id, q.participation, q.burn, q.paths);
   } catch (err) {
-    if (err instanceof TreasuryNotFoundError) notFound();
+    if (err instanceof TreasuryNotFoundError) {
+      if (err.code === "upstream") throw err;
+      notFound();
+    }
     throw err;
   }
 
   const report = riskFor(treasury);
-  const validation = buildValidationSummary();
+  const validation = treasury.kind === "preset" ? buildValidationSummary() : null;
   const memo = buildMemo(treasury, report, validation);
   const memoHash = hashMemo(memo);
 
@@ -46,7 +49,8 @@ export default async function MemoPage({
       verified: d.verified && verifyMemoSignature({ memo: d.memo, signature: d.signature, signer: d.signer }),
     }));
   } catch (err) {
-    dbError = err instanceof Error ? err.message : "Decision log unavailable.";
+    console.error("decision_log_read_failed", err instanceof Error ? err.message : err);
+    dbError = "Decision log unavailable.";
   }
 
   const one = report.realizable["1"];
@@ -94,7 +98,10 @@ export default async function MemoPage({
             <p className="font-mono text-[9px] text-faint">
               Data by CoinGecko · Solana RPC · Jupiter validation
             </p>
-            <p className="font-mono text-[9px] text-faint">{fmtPctRaw(report.var.var95Pct * 100, 1)} VaR95 · {report.runway.monthsP50.toFixed(1)} mo runway p50</p>
+            <p className="font-mono text-[9px] text-faint">
+              {report.var.available ? fmtPctRaw(report.var.var95Pct * 100, 1) : "n/a"} VaR95 ·{" "}
+              {report.runway.monthsP50.toFixed(1)} mo runway p50
+            </p>
           </div>
         </Panel>
 
@@ -162,7 +169,7 @@ export default async function MemoPage({
               </div>
               <div className="flex justify-between gap-2 py-1">
                 <span className="text-faint">Jupiter median</span>
-                <span>{validation.policyMedianAbsErrorBps.toFixed(0)} bps</span>
+                <span>{validation ? `${validation.policyMedianAbsErrorBps.toFixed(0)} bps` : "n/a"}</span>
               </div>
             </div>
           </Panel>

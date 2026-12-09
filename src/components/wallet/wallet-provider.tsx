@@ -22,6 +22,8 @@ type InjectedProvider = {
   isPhantom?: boolean;
   isSolflare?: boolean;
   isBackpack?: boolean;
+  on?: (event: string, handler: (publicKey: { toString(): string } | null) => void) => void;
+  off?: (event: string, handler: (publicKey: { toString(): string } | null) => void) => void;
 };
 
 declare global {
@@ -65,6 +67,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     const picked = pickProvider();
     if (!picked) return;
     setProviderName(picked.name);
+    const onAccountChanged = (key: { toString(): string } | null) => {
+      setAddress(key ? key.toString() : null);
+    };
+    picked.provider.on?.("accountChanged", onAccountChanged);
     picked.provider
       .connect({ onlyIfTrusted: true })
       .then((res) => {
@@ -74,6 +80,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       .catch(() => {
         // Not trusted yet; the user can connect explicitly.
       });
+    return () => picked.provider.off?.("accountChanged", onAccountChanged);
   }, []);
 
   const connect = useCallback(async () => {
@@ -117,8 +124,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       const result = await picked.provider.signMessage(bytes, "utf8");
       const signature = result instanceof Uint8Array ? result : result.signature;
       if (!signature) throw new Error("Wallet returned no signature.");
-      const signer = address ?? picked.provider.publicKey?.toString();
+      // Read the live key at signing time; the account may have changed inside
+      // the wallet after the initial connection.
+      const signer = picked.provider.publicKey?.toString();
       if (!signer) throw new Error("Wallet is not connected.");
+      if (signer !== address) setAddress(signer);
       return { signature: bs58.encode(signature), signer };
     },
     [address],

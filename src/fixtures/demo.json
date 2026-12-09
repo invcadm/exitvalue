@@ -1,8 +1,8 @@
 {
   "meta": {
     "version": 1,
-    "generatedAt": "2026-12-09T03:50:55.000Z",
-    "demoNow": 1796788255,
+    "generatedAt": "2026-12-09T06:16:54.000Z",
+    "demoNow": 1796797014,
     "source": "CoinGecko Onchain API + CoinGecko market_chart snapshot",
     "network": "solana",
     "note": "Aurum (AUR) is a synthetic demo token. Every other token, pool, balance and quote is recorded from CoinGecko or Solana RPC at build time."
@@ -38,14 +38,14 @@
           "medianHourlyVolumeUsd": 233333.33333333334,
           "createdAt": "2024-11-02T09:00:00Z",
           "clmm": false,
-          "depthUsd": 20040101.24821821,
+          "depthUsd": 10073279.202501452,
           "calibration": {
             "method": "tape",
-            "tradesUsed": 1267,
-            "depthUsd": 20040101.24821821,
-            "q1Usd": 19050001.750790194,
-            "q3Usd": 20934453.397802167,
-            "note": "Median effective depth from 1267 fills, winsorised 5-95%."
+            "tradesUsed": 3817,
+            "depthUsd": 10073279.202501452,
+            "q1Usd": 9567002.94757343,
+            "q3Usd": 10559111.750771077,
+            "note": "Median effective depth from 3817 fills, winsorised 5-95%."
           }
         },
         {
@@ -98,6 +98,91 @@
         }
       ],
       "candles": [
+        {
+          "t": 1788937200,
+          "c": 11.418952550341166,
+          "v": 454321.41924975446
+        },
+        {
+          "t": 1788940800,
+          "c": 11.408576355875297,
+          "v": 273549.8571913923
+        },
+        {
+          "t": 1788944400,
+          "c": 11.471806265092198,
+          "v": 270049.7453353213
+        },
+        {
+          "t": 1788948000,
+          "c": 11.421425672091694,
+          "v": 403185.653599212
+        },
+        {
+          "t": 1788951600,
+          "c": 11.313432539119441,
+          "v": 183181.71460899367
+        },
+        {
+          "t": 1788955200,
+          "c": 11.420974898110703,
+          "v": 387471.69376098714
+        },
+        {
+          "t": 1788958800,
+          "c": 11.376726140694366,
+          "v": 333196.473417532
+        },
+        {
+          "t": 1788962400,
+          "c": 11.478989665322944,
+          "v": 142757.85389860783
+        },
+        {
+          "t": 1788966000,
+          "c": 11.507844104579783,
+          "v": 371398.86543348746
+        },
+        {
+          "t": 1788969600,
+          "c": 11.338674098769495,
+          "v": 346902.2978000188
+        },
+        {
+          "t": 1788973200,
+          "c": 11.479970794202785,
+          "v": 234368.42996549484
+        },
+        {
+          "t": 1788976800,
+          "c": 11.341430700926464,
+          "v": 306513.3180401366
+        },
+        {
+          "t": 1788980400,
+          "c": 11.292672281857637,
+          "v": 152761.7493469734
+        },
+        {
+          "t": 1788984000,
+          "c": 11.26662149857223,
+          "v": 439905.5510138473
+        },
+        {
+          "t": 1788987600,
+          "c": 11.433151257262626,
+          "v": 416060.21278324386
+        },
+        {
+          "t": 1788991200,
+          "c": 11.500388847222554,
+          "v": 202280.97658740205
+        },
+        {
+          "t": 1788994800,
+          "c": 11.24329247411842,
+          "v": 257062.83463708436
+        },
         {
           "t": 1788998400,
           "c": 11.33412717357908,
@@ -10930,93 +11015,8 @@
         },
         {
           "t": 1796796000,
-          "c": 2.196924931527771,
-          "v": 249076.95724202011
-        },
-        {
-          "t": 1796799600,
-          "c": 2.215222455042576,
-          "v": 196658.09126745444
-        },
-        {
-          "t": 1796803200,
-          "c": 2.1775319061728484,
-          "v": 119331.39508861738
-        },
-        {
-          "t": 1796806800,
-          "c": 2.1811674854233543,
-          "v": 353873.69791666674
-        },
-        {
-          "t": 1796810400,
-          "c": 2.150463081172858,
-          "v": 428184.4678111763
-        },
-        {
-          "t": 1796814000,
-          "c": 2.1671681774882936,
-          "v": 398969.23545650986
-        },
-        {
-          "t": 1796817600,
-          "c": 2.172292468808105,
-          "v": 352899.9952696419
-        },
-        {
-          "t": 1796821200,
-          "c": 2.1759911024778753,
-          "v": 447218.2790331621
-        },
-        {
-          "t": 1796824800,
-          "c": 2.1525671642004256,
-          "v": 382076.6981710525
-        },
-        {
-          "t": 1796828400,
-          "c": 2.1364024559810573,
-          "v": 177531.6734216176
-        },
-        {
-          "t": 1796832000,
-          "c": 2.1431275383988435,
-          "v": 421291.8020978881
-        },
-        {
-          "t": 1796835600,
-          "c": 2.152315072291904,
-          "v": 292454.18920569745
-        },
-        {
-          "t": 1796839200,
-          "c": 2.135337639721062,
-          "v": 388308.6214307696
-        },
-        {
-          "t": 1796842800,
-          "c": 2.127463023351481,
-          "v": 121196.14830589855
-        },
-        {
-          "t": 1796846400,
-          "c": 2.116966694231508,
-          "v": 441840.5472669596
-        },
-        {
-          "t": 1796850000,
-          "c": 2.1061851056784984,
-          "v": 435646.4095995762
-        },
-        {
-          "t": 1796853600,
-          "c": 2.1243286454216324,
-          "v": 184414.54605490438
-        },
-        {
-          "t": 1796857200,
           "c": 2.1,
-          "v": 467313.67637112277
+          "v": 249076.95724202011
         }
       ],
       "priceTriangle": {
@@ -11062,15 +11062,16 @@
           "priceUsd": 59.274817075054244,
           "feeBps": 25,
           "volume24hUsd": 3475382.21351059,
-          "medianHourlyVolumeUsd": 144807.59222960792,
+          "medianHourlyVolumeUsd": 49908.5068470229,
+          "volumeBasis": "median",
           "createdAt": "2026-12-05T21:51:01Z",
           "clmm": false,
           "depthUsd": 941437995.2792,
           "calibration": {
             "method": "reserve",
-            "tradesUsed": 52,
+            "tradesUsed": 53,
             "depthUsd": 941437995.2792,
-            "note": "Tape depth 3831701 outside 0.2x-20x reserve; fell back to reserve."
+            "note": "Tape depth 3914008 outside 0.2x-20x reserve; fell back to reserve."
           }
         },
         {
@@ -11087,6 +11088,7 @@
           "feeBps": 25,
           "volume24hUsd": 3026340.71126041,
           "medianHourlyVolumeUsd": 126097.52963585041,
+          "volumeBasis": "mean",
           "createdAt": "2026-12-08T21:16:06Z",
           "clmm": false,
           "depthUsd": 939109155.9801,
@@ -11111,6 +11113,7 @@
           "feeBps": 25,
           "volume24hUsd": 537830.450474955,
           "medianHourlyVolumeUsd": 22409.602103123125,
+          "volumeBasis": "mean",
           "createdAt": "2026-12-07T19:03:15Z",
           "clmm": false,
           "depthUsd": 909985085.9246,
@@ -11135,6 +11138,7 @@
           "feeBps": 25,
           "volume24hUsd": 285378.007184143,
           "medianHourlyVolumeUsd": 11890.750299339292,
+          "volumeBasis": "mean",
           "createdAt": "2026-12-05T18:53:12Z",
           "clmm": false,
           "depthUsd": 863876556.5707,
@@ -11159,6 +11163,7 @@
           "feeBps": 25,
           "volume24hUsd": 4183638.61586249,
           "medianHourlyVolumeUsd": 174318.2756609371,
+          "volumeBasis": "mean",
           "createdAt": "2026-12-08T11:16:08Z",
           "clmm": false,
           "depthUsd": 492614540.731,
@@ -11183,6 +11188,7 @@
           "feeBps": 25,
           "volume24hUsd": 4481842.93214468,
           "medianHourlyVolumeUsd": 186743.45550602835,
+          "volumeBasis": "mean",
           "createdAt": "2026-12-08T07:21:22Z",
           "clmm": false,
           "depthUsd": 467800494.69165,
@@ -11659,11 +11665,11 @@
       },
       "volumeReconciliation": {
         "windowDays": 3,
-        "tradesUsd": 8843989.54492353,
-        "ohlcvUsd": 8872832.105166068,
-        "ratio": 0.996749340018984,
+        "tradesUsd": 8860892.956180796,
+        "ohlcvUsd": 8821196.276097588,
+        "ratio": 1.0045001470141608,
         "trades": 300,
-        "note": "300 unique fills (the range API repeats a page when paginated; deduped by tx hash) vs OHLCV over the same 72h window. Ratio 1.00; fills below $100 excluded."
+        "note": "300 unique fills (the range API repeats a page when paginated; deduped by tx hash) vs OHLCV over the same 73h window. Ratio 1.00; fills below $100 excluded."
       },
       "flagged": [
         "Tape calibration fell back to the pool reserve."
@@ -11696,7 +11702,8 @@
           "priceUsd": 1.0030263293840174,
           "feeBps": 25,
           "volume24hUsd": 210850.817195066,
-          "medianHourlyVolumeUsd": 8785.450716461082,
+          "medianHourlyVolumeUsd": 222.45217792046722,
+          "volumeBasis": "median",
           "createdAt": "2026-12-01T13:10:07Z",
           "clmm": false,
           "depthUsd": 4930849599.09475,
@@ -11721,6 +11728,7 @@
           "feeBps": 25,
           "volume24hUsd": 424498.50061893,
           "medianHourlyVolumeUsd": 17687.437525788748,
+          "volumeBasis": "mean",
           "createdAt": "2026-12-05T05:48:22Z",
           "clmm": false,
           "depthUsd": 2964756460.29675,
@@ -11745,6 +11753,7 @@
           "feeBps": 25,
           "volume24hUsd": 125520.837782206,
           "medianHourlyVolumeUsd": 5230.034907591917,
+          "volumeBasis": "mean",
           "createdAt": "2026-06-18T10:48:00Z",
           "clmm": false,
           "depthUsd": 2487093088.4283,
@@ -11769,6 +11778,7 @@
           "feeBps": 25,
           "volume24hUsd": 210854.9668181,
           "medianHourlyVolumeUsd": 8785.623617420833,
+          "volumeBasis": "mean",
           "createdAt": "2026-11-14T18:23:34Z",
           "clmm": false,
           "depthUsd": 2367210326.4782,
@@ -11793,6 +11803,7 @@
           "feeBps": 25,
           "volume24hUsd": 125340.101464685,
           "medianHourlyVolumeUsd": 5222.504227695208,
+          "volumeBasis": "mean",
           "createdAt": "2026-07-11T14:13:10Z",
           "clmm": false,
           "depthUsd": 2206306936.9658,
@@ -11817,6 +11828,7 @@
           "feeBps": 25,
           "volume24hUsd": 125501.676739382,
           "medianHourlyVolumeUsd": 5229.236530807583,
+          "volumeBasis": "mean",
           "createdAt": "2026-05-29T10:39:34Z",
           "clmm": false,
           "depthUsd": 2102270636.1557,
@@ -12330,15 +12342,16 @@
           "priceUsd": 0.1179887682,
           "feeBps": 25,
           "volume24hUsd": 217985.603214613,
-          "medianHourlyVolumeUsd": 9082.73346727554,
+          "medianHourlyVolumeUsd": 14669.228036325,
+          "volumeBasis": "median",
           "createdAt": "2023-11-20T20:10:04Z",
           "clmm": false,
           "depthUsd": 1674084.4617,
           "calibration": {
             "method": "reserve",
-            "tradesUsed": 12,
+            "tradesUsed": 14,
             "depthUsd": 1674084.4617,
-            "note": "Only 12 usable fills; fell back to the pool reserve."
+            "note": "Only 14 usable fills; fell back to the pool reserve."
           }
         },
         {
@@ -12355,6 +12368,7 @@
           "feeBps": 30,
           "volume24hUsd": 65196.5304408476,
           "medianHourlyVolumeUsd": 2716.5221017019835,
+          "volumeBasis": "mean",
           "createdAt": "2026-05-01T00:00:06Z",
           "clmm": true,
           "depthUsd": 42549.622,
@@ -12379,6 +12393,7 @@
           "feeBps": 25,
           "volume24hUsd": 257.6174572959,
           "medianHourlyVolumeUsd": 10.7340607206625,
+          "volumeBasis": "mean",
           "createdAt": "2026-09-15T14:20:58Z",
           "clmm": false,
           "depthUsd": 9483.22925,
@@ -12403,6 +12418,7 @@
           "feeBps": 30,
           "volume24hUsd": 244.0535150256,
           "medianHourlyVolumeUsd": 10.1688964594,
+          "volumeBasis": "mean",
           "createdAt": "2023-12-11T23:23:03Z",
           "clmm": true,
           "depthUsd": 5433.5027,
@@ -12427,6 +12443,7 @@
           "feeBps": 20,
           "volume24hUsd": 21.2082131719,
           "medianHourlyVolumeUsd": 0.8836755488291667,
+          "volumeBasis": "mean",
           "createdAt": "2024-03-20T03:23:17Z",
           "clmm": true,
           "depthUsd": 5240.76175,
@@ -12451,6 +12468,7 @@
           "feeBps": 30,
           "volume24hUsd": 361.6476315916,
           "medianHourlyVolumeUsd": 15.068651316316666,
+          "volumeBasis": "mean",
           "createdAt": "2023-12-10T19:43:03Z",
           "clmm": true,
           "depthUsd": 3388.5646,
@@ -12927,15 +12945,15 @@
       },
       "volumeReconciliation": {
         "windowDays": 1,
-        "tradesUsd": 81106.38759455689,
-        "ohlcvUsd": 124249.04485406488,
-        "ratio": 0.6527727250524892,
+        "tradesUsd": 81724.50872955774,
+        "ohlcvUsd": 113874.12885862056,
+        "ratio": 0.7176740630088341,
         "trades": 300,
-        "note": "300 unique fills (the range API repeats a page when paginated; deduped by tx hash) vs OHLCV over the same 13h window. Ratio 0.65; fills below $100 excluded."
+        "note": "300 unique fills (the range API repeats a page when paginated; deduped by tx hash) vs OHLCV over the same 14h window. Ratio 0.72; fills below $100 excluded."
       },
       "flagged": [
         "Tape calibration fell back to the pool reserve.",
-        "Trade/OHLCV volume ratio is 0.65."
+        "Trade/OHLCV volume ratio is 0.72."
       ]
     },
     {
@@ -12965,7 +12983,8 @@
           "priceUsd": 0.000001874153305,
           "feeBps": 20,
           "volume24hUsd": 222194.404553924,
-          "medianHourlyVolumeUsd": 9258.100189746832,
+          "medianHourlyVolumeUsd": 7998.665238215644,
+          "volumeBasis": "median",
           "createdAt": "2026-05-01T01:08:20Z",
           "clmm": true,
           "depthUsd": 91746.8628,
@@ -12990,6 +13009,7 @@
           "feeBps": 30,
           "volume24hUsd": 250444.313419179,
           "medianHourlyVolumeUsd": 10435.179725799126,
+          "volumeBasis": "mean",
           "createdAt": "2026-05-01T00:00:04Z",
           "clmm": true,
           "depthUsd": 91099.7574,
@@ -13014,6 +13034,7 @@
           "feeBps": 30,
           "volume24hUsd": 375.9666432962,
           "medianHourlyVolumeUsd": 15.665276804008334,
+          "volumeBasis": "mean",
           "createdAt": "2023-07-05T14:39:01Z",
           "clmm": true,
           "depthUsd": 39596.3391,
@@ -13038,6 +13059,7 @@
           "feeBps": 30,
           "volume24hUsd": 6808.9345484305,
           "medianHourlyVolumeUsd": 283.70560618460416,
+          "volumeBasis": "mean",
           "createdAt": "2023-07-05T14:33:04Z",
           "clmm": true,
           "depthUsd": 23596.48265,
@@ -13062,6 +13084,7 @@
           "feeBps": 20,
           "volume24hUsd": 10160.2974323709,
           "medianHourlyVolumeUsd": 423.34572634878754,
+          "volumeBasis": "mean",
           "createdAt": "2024-03-19T03:11:43Z",
           "clmm": true,
           "depthUsd": 15128.89175,
@@ -13086,6 +13109,7 @@
           "feeBps": 30,
           "volume24hUsd": 601.8844678844,
           "medianHourlyVolumeUsd": 25.078519495183333,
+          "volumeBasis": "mean",
           "createdAt": "2023-07-05T14:33:05Z",
           "clmm": true,
           "depthUsd": 14894.46785,
@@ -13562,11 +13586,11 @@
       },
       "volumeReconciliation": {
         "windowDays": 1,
-        "tradesUsd": 177345.33626461873,
+        "tradesUsd": 177731.20781531103,
         "ohlcvUsd": 205656.84523560893,
-        "ratio": 0.8623361700479487,
+        "ratio": 0.86421245843626,
         "trades": 300,
-        "note": "300 unique fills (the range API repeats a page when paginated; deduped by tx hash) vs OHLCV over the same 16h window. Ratio 0.86; fills below $100 excluded."
+        "note": "300 unique fills (the range API repeats a page when paginated; deduped by tx hash) vs OHLCV over the same 17h window. Ratio 0.86; fills below $100 excluded."
       },
       "flagged": [
         "Tape calibration fell back to the pool reserve.",
@@ -13600,7 +13624,8 @@
           "priceUsd": 0.1981177286,
           "feeBps": 20,
           "volume24hUsd": 740018.661760778,
-          "medianHourlyVolumeUsd": 30834.110906699087,
+          "medianHourlyVolumeUsd": 49548.40590462448,
+          "volumeBasis": "median",
           "createdAt": "2024-03-19T03:11:43Z",
           "clmm": true,
           "depthUsd": 600420.8059388408,
@@ -13627,6 +13652,7 @@
           "feeBps": 30,
           "volume24hUsd": 1246795.69805599,
           "medianHourlyVolumeUsd": 51949.82075233292,
+          "volumeBasis": "mean",
           "createdAt": "2026-05-01T00:00:03Z",
           "clmm": true,
           "depthUsd": 205128.43905,
@@ -13651,6 +13677,7 @@
           "feeBps": 20,
           "volume24hUsd": 30430.0743171821,
           "medianHourlyVolumeUsd": 1267.919763215921,
+          "volumeBasis": "mean",
           "createdAt": "2024-03-19T03:11:43Z",
           "clmm": true,
           "depthUsd": 148074.2058,
@@ -13675,6 +13702,7 @@
           "feeBps": 20,
           "volume24hUsd": 100245.624847831,
           "medianHourlyVolumeUsd": 4176.901035326292,
+          "volumeBasis": "mean",
           "createdAt": "2024-05-27T22:12:00Z",
           "clmm": true,
           "depthUsd": 87650.1841,
@@ -13699,6 +13727,7 @@
           "feeBps": 20,
           "volume24hUsd": 51116.9991389069,
           "medianHourlyVolumeUsd": 2129.8749641211207,
+          "volumeBasis": "mean",
           "createdAt": "2024-04-24T11:12:00Z",
           "clmm": true,
           "depthUsd": 80417.7118,
@@ -13723,6 +13752,7 @@
           "feeBps": 20,
           "volume24hUsd": 13120.576343765,
           "medianHourlyVolumeUsd": 546.6906809902083,
+          "volumeBasis": "mean",
           "createdAt": "2024-03-19T03:11:43Z",
           "clmm": true,
           "depthUsd": 77514.0389,
@@ -14234,7 +14264,8 @@
           "priceUsd": 0.003327882789,
           "feeBps": 30,
           "volume24hUsd": 91135.0610770463,
-          "medianHourlyVolumeUsd": 3797.294211543596,
+          "medianHourlyVolumeUsd": 6777.724976854992,
+          "volumeBasis": "median",
           "createdAt": "2026-05-01T00:00:46Z",
           "clmm": true,
           "depthUsd": 914901.2446,
@@ -14259,6 +14290,7 @@
           "feeBps": 20,
           "volume24hUsd": 1055.7791856846,
           "medianHourlyVolumeUsd": 43.990799403524996,
+          "volumeBasis": "mean",
           "createdAt": "2025-11-26T18:12:06Z",
           "clmm": true,
           "depthUsd": 676896.10325,
@@ -14283,6 +14315,7 @@
           "feeBps": 100,
           "volume24hUsd": 25181.4896446835,
           "medianHourlyVolumeUsd": 1049.2287351951459,
+          "volumeBasis": "mean",
           "createdAt": "2026-05-01T00:00:50Z",
           "clmm": false,
           "depthUsd": 359008.08295,
@@ -14307,6 +14340,7 @@
           "feeBps": 30,
           "volume24hUsd": 246502.888199799,
           "medianHourlyVolumeUsd": 10270.953674991624,
+          "volumeBasis": "mean",
           "createdAt": "2026-01-26T07:13:42Z",
           "clmm": false,
           "depthUsd": 106040.96795,
@@ -14331,6 +14365,7 @@
           "feeBps": 20,
           "volume24hUsd": 6170.0065708624,
           "medianHourlyVolumeUsd": 257.0836071192667,
+          "volumeBasis": "mean",
           "createdAt": "2024-12-17T02:07:13Z",
           "clmm": true,
           "depthUsd": 17320.8096,
@@ -14355,6 +14390,7 @@
           "feeBps": 25,
           "volume24hUsd": 4819.5002300946,
           "medianHourlyVolumeUsd": 200.812509587275,
+          "volumeBasis": "mean",
           "createdAt": "2026-09-10T15:25:39Z",
           "clmm": false,
           "depthUsd": 14211.39855,
@@ -14831,11 +14867,11 @@
       },
       "volumeReconciliation": {
         "windowDays": 2,
-        "tradesUsd": 65091.448584436876,
+        "tradesUsd": 65399.76799901156,
         "ohlcvUsd": 166638.816236154,
-        "ratio": 0.39061396410900945,
+        "ratio": 0.39246418977394537,
         "trades": 300,
-        "note": "300 unique fills (the range API repeats a page when paginated; deduped by tx hash) vs OHLCV over the same 42h window. Ratio 0.39; fills below $100 excluded."
+        "note": "300 unique fills (the range API repeats a page when paginated; deduped by tx hash) vs OHLCV over the same 43h window. Ratio 0.39; fills below $100 excluded."
       },
       "flagged": [
         "Tape calibration fell back to the pool reserve.",
@@ -14869,7 +14905,8 @@
           "priceUsd": 0.7296883085,
           "feeBps": 20,
           "volume24hUsd": 1284960.25789753,
-          "medianHourlyVolumeUsd": 53540.01074573042,
+          "medianHourlyVolumeUsd": 81290.6178521222,
+          "volumeBasis": "median",
           "createdAt": "2025-01-18T06:53:58Z",
           "clmm": true,
           "depthUsd": 1615422.06635,
@@ -14894,6 +14931,7 @@
           "feeBps": 30,
           "volume24hUsd": 110475.699226388,
           "medianHourlyVolumeUsd": 4603.154134432833,
+          "volumeBasis": "mean",
           "createdAt": "2025-08-06T16:49:01Z",
           "clmm": true,
           "depthUsd": 285491.74115,
@@ -14918,6 +14956,7 @@
           "feeBps": 25,
           "volume24hUsd": 141117.110699228,
           "medianHourlyVolumeUsd": 5879.879612467834,
+          "volumeBasis": "mean",
           "createdAt": "2025-01-21T00:02:02Z",
           "clmm": false,
           "depthUsd": 222703.24225,
@@ -14942,6 +14981,7 @@
           "feeBps": 30,
           "volume24hUsd": 236024.395566757,
           "medianHourlyVolumeUsd": 9834.349815281543,
+          "volumeBasis": "mean",
           "createdAt": "2026-05-01T00:00:07Z",
           "clmm": true,
           "depthUsd": 48310.84845,
@@ -14966,6 +15006,7 @@
           "feeBps": 25,
           "volume24hUsd": 30.8961455384,
           "medianHourlyVolumeUsd": 1.2873393974333334,
+          "volumeBasis": "mean",
           "createdAt": "2025-01-18T02:17:40Z",
           "clmm": false,
           "depthUsd": 13401.0143,
@@ -14990,6 +15031,7 @@
           "feeBps": 100,
           "volume24hUsd": 4954.4045016816,
           "medianHourlyVolumeUsd": 206.4335209034,
+          "volumeBasis": "mean",
           "createdAt": "2026-10-15T20:19:27Z",
           "clmm": false,
           "depthUsd": 12638.2842,
@@ -15466,15 +15508,15 @@
       },
       "volumeReconciliation": {
         "windowDays": 1,
-        "tradesUsd": 113235.14472968633,
-        "ohlcvUsd": 198592.55991424457,
-        "ratio": 0.5701882526645664,
+        "tradesUsd": 95486.311559767,
+        "ohlcvUsd": 63994.52935398975,
+        "ratio": 1.4921011612036161,
         "trades": 300,
-        "note": "300 unique fills (the range API repeats a page when paginated; deduped by tx hash) vs OHLCV over the same 3h window. Ratio 0.57; fills below $100 excluded."
+        "note": "300 unique fills (the range API repeats a page when paginated; deduped by tx hash) vs OHLCV over the same 5h window. Ratio 1.49; fills below $100 excluded."
       },
       "flagged": [
         "Tape calibration fell back to the pool reserve.",
-        "Trade/OHLCV volume ratio is 0.57."
+        "Trade/OHLCV volume ratio is 1.49."
       ]
     },
     {
@@ -15504,15 +15546,16 @@
           "priceUsd": 0.02518311625,
           "feeBps": 25,
           "volume24hUsd": 188731.103545278,
-          "medianHourlyVolumeUsd": 7863.795981053249,
+          "medianHourlyVolumeUsd": 7476.318381842728,
+          "volumeBasis": "median",
           "createdAt": "2023-12-12T22:00:11Z",
           "clmm": false,
           "depthUsd": 1004332.3084,
           "calibration": {
             "method": "reserve",
-            "tradesUsed": 15,
+            "tradesUsed": 16,
             "depthUsd": 1004332.3084,
-            "note": "Only 15 usable fills; fell back to the pool reserve."
+            "note": "Only 16 usable fills; fell back to the pool reserve."
           }
         },
         {
@@ -15529,6 +15572,7 @@
           "feeBps": 25,
           "volume24hUsd": 60126.6587864875,
           "medianHourlyVolumeUsd": 2505.277449436979,
+          "volumeBasis": "mean",
           "createdAt": "2023-12-14T00:01:11Z",
           "clmm": false,
           "depthUsd": 223269.0708,
@@ -15553,6 +15597,7 @@
           "feeBps": 30,
           "volume24hUsd": 909.9384769379,
           "medianHourlyVolumeUsd": 37.91410320574583,
+          "volumeBasis": "mean",
           "createdAt": "2025-11-21T08:25:35Z",
           "clmm": true,
           "depthUsd": 21388.51535,
@@ -15577,6 +15622,7 @@
           "feeBps": 30,
           "volume24hUsd": 379.1765009669,
           "medianHourlyVolumeUsd": 15.799020873620833,
+          "volumeBasis": "mean",
           "createdAt": "2026-05-01T00:03:14Z",
           "clmm": true,
           "depthUsd": 4295.43395,
@@ -15601,6 +15647,7 @@
           "feeBps": 25,
           "volume24hUsd": 620.5631614319,
           "medianHourlyVolumeUsd": 25.85679839299583,
+          "volumeBasis": "mean",
           "createdAt": "2026-09-18T23:11:51Z",
           "clmm": false,
           "depthUsd": 3547.567,
@@ -15625,6 +15672,7 @@
           "feeBps": 20,
           "volume24hUsd": 4.3308700397,
           "medianHourlyVolumeUsd": 0.18045291832083332,
+          "volumeBasis": "mean",
           "createdAt": "2024-03-19T03:11:43Z",
           "clmm": true,
           "depthUsd": 2777.60565,
@@ -16101,15 +16149,15 @@
       },
       "volumeReconciliation": {
         "windowDays": 1,
-        "tradesUsd": 87728.16752842662,
-        "ohlcvUsd": 117605.54227772151,
-        "ratio": 0.7459526637040584,
+        "tradesUsd": 84712.98221912768,
+        "ohlcvUsd": 103876.0955314228,
+        "ratio": 0.8155195070217264,
         "trades": 300,
-        "note": "300 unique fills (the range API repeats a page when paginated; deduped by tx hash) vs OHLCV over the same 10h window. Ratio 0.75; fills below $100 excluded."
+        "note": "300 unique fills (the range API repeats a page when paginated; deduped by tx hash) vs OHLCV over the same 12h window. Ratio 0.82; fills below $100 excluded."
       },
       "flagged": [
         "Tape calibration fell back to the pool reserve.",
-        "Trade/OHLCV volume ratio is 0.75."
+        "Trade/OHLCV volume ratio is 0.82."
       ]
     },
     {
@@ -16139,7 +16187,8 @@
           "priceUsd": 0.02631360863,
           "feeBps": 25,
           "volume24hUsd": 79188.2890818534,
-          "medianHourlyVolumeUsd": 3299.512045077225,
+          "medianHourlyVolumeUsd": 6647.731086520986,
+          "volumeBasis": "median",
           "createdAt": "2026-05-01T00:00:27Z",
           "clmm": false,
           "depthUsd": 820065.22725,
@@ -16164,6 +16213,7 @@
           "feeBps": 25,
           "volume24hUsd": 320.9933434776,
           "medianHourlyVolumeUsd": 13.374722644899999,
+          "volumeBasis": "mean",
           "createdAt": "2026-06-28T04:01:22Z",
           "clmm": false,
           "depthUsd": 20072.98555,
@@ -16188,6 +16238,7 @@
           "feeBps": 30,
           "volume24hUsd": 108.269043414,
           "medianHourlyVolumeUsd": 4.5112101422499995,
+          "volumeBasis": "mean",
           "createdAt": "2026-05-09T16:05:15Z",
           "clmm": true,
           "depthUsd": 8634.6111,
@@ -16212,6 +16263,7 @@
           "feeBps": 30,
           "volume24hUsd": 6.040496347,
           "medianHourlyVolumeUsd": 0.2516873477916667,
+          "volumeBasis": "mean",
           "createdAt": "2026-05-01T00:20:22Z",
           "clmm": true,
           "depthUsd": 2526.48775,
@@ -16236,6 +16288,7 @@
           "feeBps": 100,
           "volume24hUsd": 2.6522122578,
           "medianHourlyVolumeUsd": 0.110508844075,
+          "volumeBasis": "mean",
           "createdAt": "2026-11-25T15:23:39Z",
           "clmm": false,
           "depthUsd": 1235.97135,
@@ -16260,6 +16313,7 @@
           "feeBps": 100,
           "volume24hUsd": 19.7023480729,
           "medianHourlyVolumeUsd": 0.8209311697041667,
+          "volumeBasis": "mean",
           "createdAt": "2026-12-07T13:05:48Z",
           "clmm": false,
           "depthUsd": 1233.112,
@@ -16774,7 +16828,8 @@
           "priceUsd": 0.02360483461,
           "feeBps": 25,
           "volume24hUsd": 112541.108657944,
-          "medianHourlyVolumeUsd": 4689.212860747667,
+          "medianHourlyVolumeUsd": 8563.837139631476,
+          "volumeBasis": "median",
           "createdAt": "2024-10-31T15:06:47Z",
           "clmm": false,
           "depthUsd": 872003.6575,
@@ -16799,6 +16854,7 @@
           "feeBps": 20,
           "volume24hUsd": 0,
           "medianHourlyVolumeUsd": 0,
+          "volumeBasis": "mean",
           "createdAt": "2024-11-14T15:48:02Z",
           "clmm": true,
           "depthUsd": 598338.84495,
@@ -16823,6 +16879,7 @@
           "feeBps": 20,
           "volume24hUsd": 0,
           "medianHourlyVolumeUsd": 0,
+          "volumeBasis": "mean",
           "createdAt": "2024-11-21T13:00:02Z",
           "clmm": true,
           "depthUsd": 174213.5143,
@@ -16847,6 +16904,7 @@
           "feeBps": 20,
           "volume24hUsd": 0,
           "medianHourlyVolumeUsd": 0,
+          "volumeBasis": "mean",
           "createdAt": "2024-11-05T15:36:02Z",
           "clmm": true,
           "depthUsd": 58533.94675,
@@ -16871,6 +16929,7 @@
           "feeBps": 30,
           "volume24hUsd": 0,
           "medianHourlyVolumeUsd": 0,
+          "volumeBasis": "mean",
           "createdAt": "2024-11-11T15:58:00Z",
           "clmm": true,
           "depthUsd": 52478.8855,
@@ -16895,6 +16954,7 @@
           "feeBps": 20,
           "volume24hUsd": 0,
           "medianHourlyVolumeUsd": 0,
+          "volumeBasis": "mean",
           "createdAt": "2024-11-17T03:16:00Z",
           "clmm": true,
           "depthUsd": 49997.1228,
@@ -17371,15 +17431,15 @@
       },
       "volumeReconciliation": {
         "windowDays": 1,
-        "tradesUsd": 56258.473813521356,
-        "ohlcvUsd": 134068.72706211766,
-        "ratio": 0.4196241364136715,
+        "tradesUsd": 56601.49016841875,
+        "ohlcvUsd": 125522.21703519532,
+        "ratio": 0.4509280628189366,
         "trades": 300,
-        "note": "300 unique fills (the range API repeats a page when paginated; deduped by tx hash) vs OHLCV over the same 29h window. Ratio 0.42; fills below $100 excluded."
+        "note": "300 unique fills (the range API repeats a page when paginated; deduped by tx hash) vs OHLCV over the same 30h window. Ratio 0.45; fills below $100 excluded."
       },
       "flagged": [
         "Tape calibration fell back to the pool reserve.",
-        "Trade/OHLCV volume ratio is 0.42."
+        "Trade/OHLCV volume ratio is 0.45."
       ]
     }
   ],
@@ -17570,7 +17630,7 @@
           "note": "1 token account via getTokenAccountsByOwner."
         }
       ],
-      "reconciliationAt": "2026-12-09T03:50:55.000Z",
+      "reconciliationAt": "2026-12-09T06:16:54.000Z",
       "unmodeledUsd": 4254488.348283112
     },
     {
@@ -17596,7 +17656,7 @@
     }
   ],
   "validation": {
-    "generatedAt": "2026-12-09T03:50:55.000Z",
+    "generatedAt": "2026-12-09T06:16:54.000Z",
     "sizes": [
       5000,
       10000,
@@ -17612,7 +17672,7 @@
         "priceUsd": 59.274817075054244,
         "depthUsd": 941437995.2792,
         "method": "reserve",
-        "tradesUsed": 52,
+        "tradesUsed": 53,
         "iqr": "n/a",
         "pools": [
           {
@@ -17667,51 +17727,51 @@
         "quotes": [
           {
             "sizeUsd": 5000,
-            "jupiterImpactBps": 3.104543083222771,
-            "modelImpactBps": 25.010806362822933,
-            "errorBps": 21.90626327960016,
-            "outUsd": 4998.661672201874,
+            "jupiterImpactBps": 0.8633647628820428,
+            "modelImpactBps": 0.010833446438818228,
+            "errorBps": -0.8525313164432246,
+            "outUsd": 5035.724693460226,
             "routes": 4
           },
           {
             "sizeUsd": 10000,
-            "jupiterImpactBps": 3.560495332354482,
-            "modelImpactBps": 25.021615079479087,
-            "errorBps": 21.461119747124606,
-            "outUsd": 9997.323344463008,
-            "routes": 3
+            "jupiterImpactBps": 1.1886388774459742,
+            "modelImpactBps": 0.02166925261004593,
+            "errorBps": -1.1669696248359283,
+            "outUsd": 10071.44938698015,
+            "routes": 1
           },
           {
             "sizeUsd": 25000,
-            "jupiterImpactBps": 1.9450105692291264,
-            "modelImpactBps": 25.054037154184083,
-            "errorBps": 23.109026584954957,
-            "outUsd": 24989.236109369074,
+            "jupiterImpactBps": 0.7776401860214822,
+            "modelImpactBps": 0.05417258564843763,
+            "errorBps": -0.7234676003730446,
+            "outUsd": 25178.623467420526,
             "routes": 4
           },
           {
             "sizeUsd": 50000,
-            "jupiterImpactBps": 2.395949296212979,
-            "modelImpactBps": 25.108074296708025,
-            "errorBps": 22.712125000495046,
-            "outUsd": 49978.47221873815,
-            "routes": 3
+            "jupiterImpactBps": 1.2629687582760232,
+            "modelImpactBps": 0.10834515960622682,
+            "errorBps": -1.1546235986697964,
+            "outUsd": 50357.24693484105,
+            "routes": 4
           },
           {
             "sizeUsd": 100000,
-            "jupiterImpactBps": 2.2494499164337847,
-            "modelImpactBps": 25.216146579428724,
-            "errorBps": 22.966696662994938,
-            "outUsd": 99956.94443753554,
-            "routes": 3
+            "jupiterImpactBps": 1.394171874423781,
+            "modelImpactBps": 0.21668830017862462,
+            "errorBps": -1.1774835742451564,
+            "outUsd": 100713.02318774967,
+            "routes": 4
           },
           {
             "sizeUsd": 250000,
-            "jupiterImpactBps": 2.3753095863365448,
-            "modelImpactBps": 25.540348844513836,
-            "errorBps": 23.16503925817729,
-            "outUsd": 249892.36109380925,
-            "routes": 5
+            "jupiterImpactBps": 6.608234516095482,
+            "modelImpactBps": 0.5417031022669772,
+            "errorBps": -6.066531413828505,
+            "outUsd": 251783.19435868826,
+            "routes": 4
           }
         ]
       },
@@ -17721,7 +17781,7 @@
         "priceUsd": 0.11798876819527863,
         "depthUsd": 1674084.4617,
         "method": "reserve",
-        "tradesUsed": 12,
+        "tradesUsed": 14,
         "iqr": "n/a",
         "pools": [
           {
@@ -17776,50 +17836,50 @@
         "quotes": [
           {
             "sizeUsd": 5000,
-            "jupiterImpactBps": 44.446173956709075,
-            "modelImpactBps": 53.70395577945275,
-            "errorBps": 9.257781822743674,
-            "outUsd": 4953.532585047929,
+            "jupiterImpactBps": 58.562477512447636,
+            "modelImpactBps": 28.65723938807796,
+            "errorBps": -29.905238124369674,
+            "outUsd": 4968.85556838685,
             "routes": 5
           },
           {
             "sizeUsd": 10000,
-            "jupiterImpactBps": 72.1513007451558,
-            "modelImpactBps": 82.12247106710092,
-            "errorBps": 9.971170321945124,
-            "outUsd": 9879.49498137553,
+            "jupiterImpactBps": 87.41105865231818,
+            "modelImpactBps": 57.14037739153355,
+            "errorBps": -30.270681260784627,
+            "outUsd": 9908.873368937046,
             "routes": 5
           },
           {
             "sizeUsd": 25000,
-            "jupiterImpactBps": 155.38176359591026,
-            "modelImpactBps": 166.40383411565597,
-            "errorBps": 11.02207051974571,
-            "outUsd": 24491.67473403422,
+            "jupiterImpactBps": 170.70774742743285,
+            "modelImpactBps": 141.62990788212483,
+            "errorBps": -29.077839545308024,
+            "outUsd": 24564.019756478367,
             "routes": 5
           },
           {
             "sizeUsd": 50000,
-            "jupiterImpactBps": 289.63133582034163,
-            "modelImpactBps": 303.73141826362416,
-            "errorBps": 14.100082443282531,
-            "outUsd": 48312.6861526238,
-            "routes": 6
+            "jupiterImpactBps": 305.7647703421387,
+            "modelImpactBps": 279.30210738432936,
+            "errorBps": -26.462662957809357,
+            "outUsd": 48453.00751788676,
+            "routes": 4
           },
           {
             "sizeUsd": 100000,
-            "jupiterImpactBps": 553.9535586613982,
-            "modelImpactBps": 567.1915140766371,
-            "errorBps": 13.237955415238844,
-            "outUsd": 93995.17008802567,
-            "routes": 6
+            "jupiterImpactBps": 569.2491142490012,
+            "modelImpactBps": 543.4253208729323,
+            "errorBps": -25.82379337606892,
+            "outUsd": 94272.15922482572,
+            "routes": 5
           },
           {
             "sizeUsd": 250000,
-            "jupiterImpactBps": 1311.9197102420871,
-            "modelImpactBps": 1278.143057421356,
-            "errorBps": -33.776652820731215,
-            "outUsd": 216132.11136681974,
+            "jupiterImpactBps": 1324.6421703640015,
+            "modelImpactBps": 1256.16776289725,
+            "errorBps": -68.47440746675147,
+            "outUsd": 216802.65032858407,
             "routes": 5
           }
         ]
@@ -17885,50 +17945,50 @@
         "quotes": [
           {
             "sizeUsd": 5000,
-            "jupiterImpactBps": 7.231220617358924,
-            "modelImpactBps": 44.695192576026386,
-            "errorBps": 37.463971958667464,
-            "outUsd": 5003.890587017517,
-            "routes": 1
+            "jupiterImpactBps": 0,
+            "modelImpactBps": 22.977172189088122,
+            "errorBps": 22.977172189088122,
+            "outUsd": 4959.84252179064,
+            "routes": 3
           },
           {
             "sizeUsd": 10000,
-            "jupiterImpactBps": 10.391561714649235,
-            "modelImpactBps": 67.43855129282217,
-            "errorBps": 57.04698957817293,
-            "outUsd": 10004.616085805705,
+            "jupiterImpactBps": 3.688389504832967,
+            "modelImpactBps": 45.55707632184047,
+            "errorBps": 41.8686868170075,
+            "outUsd": 9915.545225313954,
             "routes": 4
           },
           {
             "sizeUsd": 25000,
-            "jupiterImpactBps": 26.69928187394039,
-            "modelImpactBps": 134.61929012464236,
-            "errorBps": 107.92000825070197,
-            "outUsd": 24970.709664975573,
+            "jupiterImpactBps": 19.943241782480623,
+            "modelImpactBps": 112.56534957658437,
+            "errorBps": 92.62210779410374,
+            "outUsd": 24748.554264746443,
             "routes": 4
           },
           {
             "sizeUsd": 50000,
-            "jupiterImpactBps": 90.18803441443943,
-            "modelImpactBps": 244.38601434668362,
-            "errorBps": 154.1979799322442,
-            "outUsd": 49623.49866326575,
+            "jupiterImpactBps": 102.68836121412468,
+            "modelImpactBps": 222.47186294451993,
+            "errorBps": 119.78350173039524,
+            "outUsd": 49086.72567736916,
             "routes": 2
           },
           {
             "sizeUsd": 100000,
-            "jupiterImpactBps": 635.3738984827941,
-            "modelImpactBps": 456.6778163061103,
-            "errorBps": -178.69608217668377,
-            "outUsd": 93786.94821747078,
+            "jupiterImpactBps": 676.9036534620127,
+            "modelImpactBps": 435.18896505872596,
+            "errorBps": -241.71468840328674,
+            "outUsd": 92477.69283787704,
             "routes": 3
           },
           {
             "sizeUsd": 250000,
-            "jupiterImpactBps": 3015.8583615151624,
-            "modelImpactBps": 1041.4626470439914,
-            "errorBps": -1974.395714471171,
-            "outUsd": 174865.85238195895,
+            "jupiterImpactBps": 2996.545369446263,
+            "modelImpactBps": 1021.2617205091711,
+            "errorBps": -1975.283648937092,
+            "outUsd": 173671.73470454846,
             "routes": 3
           }
         ]

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Radio, RefreshCw } from "lucide-react";
 import { Panel } from "@/components/ui";
 import { allocateAcrossPools } from "@/lib/engine/amm";
@@ -30,8 +30,19 @@ export function LiveJupiterCheck({ tokens }: { tokens: Token[] }) {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<LiveResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const requestRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
 
   const token = tokens.find((t) => t.symbol === symbol) ?? tokens[0];
+
+  useEffect(() => {
+    // A selector change invalidates any in-flight quote.
+    requestRef.current += 1;
+    abortRef.current?.abort();
+    setLoading(false);
+    setResult(null);
+    setError(null);
+  }, [symbol, size]);
 
   const model = useMemo(() => {
     if (!token) return 0;
@@ -39,20 +50,38 @@ export function LiveJupiterCheck({ tokens }: { tokens: Token[] }) {
       .filter((p) => p.depthUsd > 0)
       .map((p) => ({ id: p.id, depthUsd: p.depthUsd, feeBps: p.feeBps, capUsd: size }));
     const alloc = allocateAcrossPools(pools, size);
-    const out = alloc.allocations.reduce((s, a) => s + a.outUsd, 0);
+    // priceImpactPct from Jupiter excludes LP fees; compare gross depth.
+    const out = alloc.allocations.reduce(
+      (s, a) => s + a.outUsd / Math.max(0.0001, 1 - a.feeBps / 10_000),
+      0,
+    );
     return size > 0 ? (1 - out / size) * 10_000 : 0;
   }, [token, size]);
 
   async function run() {
     if (!token) return;
+    if (!(token.priceUsd > 0)) {
+      setError("No usable price for this token.");
+      return;
+    }
+    if (size > 1_000_000_000) {
+      setError("Size is capped at $1B for the live quote.");
+      return;
+    }
     setLoading(true);
     setError(null);
     setResult(null);
+    const requestId = ++requestRef.current;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     try {
       const amount = Math.max(1, Math.round((size / token.priceUsd) * 10 ** token.decimals)).toString();
+      if (!/^\d{1,30}$/.test(amount)) throw new Error("Quote amount is out of range.");
       const res = await fetch("/api/jupiter-quote", {
         method: "POST",
         headers: { "content-type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           inputMint: token.mint,
           amount,
@@ -63,6 +92,7 @@ export function LiveJupiterCheck({ tokens }: { tokens: Token[] }) {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Jupiter quote failed.");
+      if (requestRef.current !== requestId) return;
       setResult({
         jupiterImpactBps: json.jupiterImpactBps,
         modelImpactBps: json.modelImpactBps,
@@ -72,9 +102,10 @@ export function LiveJupiterCheck({ tokens }: { tokens: Token[] }) {
         live: true,
       });
     } catch (err) {
+      if (requestRef.current !== requestId || controller.signal.aborted) return;
       setError(err instanceof Error ? err.message : "Live quote failed.");
     } finally {
-      setLoading(false);
+      if (requestRef.current === requestId) setLoading(false);
     }
   }
 
@@ -89,9 +120,10 @@ export function LiveJupiterCheck({ tokens }: { tokens: Token[] }) {
             <span className="pill pill-green"><Radio className="size-3" /> executable quote</span>
           </div>
           <p className="mt-1.5 max-w-2xl text-[12px] leading-relaxed text-muted">
-            Ask Jupiter for a fresh route at the same size and compare its price impact with the
-            model. The panel says <span className="text-ink">live</span> only when the quote returns.
-            It is a cross-check, not an execution path.
+            Ask Jupiter for a fresh route at the same size and compare its price impact with gross
+            model output. Jupiter excludes LP fees from <span className="font-mono text-ink">priceImpactPct</span>;
+            the exit model charges them separately. The panel says <span className="text-ink">live</span> only
+            when the quote returns.
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5">

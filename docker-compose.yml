@@ -13,5 +13,16 @@ services:
       DATABASE_URL: "data/exitvalue.db"
       NEXT_PUBLIC_APP_URL: "http://localhost:3000"
     volumes:
-      - ./data:/app/data
+      # Named volume keeps the SQLite decision log writable by the non-root
+      # container user. For a bind mount, chown ./data to uid 1001 first.
+      - exitvalue_data:/app/data
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 1g
     restart: unless-stopped
+
+volumes:
+  exitvalue_data:

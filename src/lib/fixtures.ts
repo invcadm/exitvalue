@@ -1,5 +1,5 @@
 import demoRaw from "@/fixtures/demo.json";
-import { DEFAULT_ASSUMPTIONS } from "@/lib/engine/portfolio";
+import { DEFAULT_ASSUMPTIONS, normalizeAssumptions } from "@/lib/engine/portfolio";
 import type {
   Assumptions,
   Holding,
@@ -146,7 +146,7 @@ export function hydratePreset(
     totalValueUsd,
     holdings,
     burnUsd: preset.burnUsd,
-    assumptions,
+    assumptions: normalizeAssumptions(assumptions),
     notes: preset.notes,
     reconciliation: preset.reconciliation,
     reconciliationAt: preset.reconciliationAt,
@@ -218,7 +218,7 @@ export function buildValidationSummary(): ValidationSummary {
       id: "amm",
       title: "Constant-product unit tests",
       status: "pass",
-      headline: "9/9 hand-computed assertions",
+      headline: "10/10 hand-computed assertions",
       detail:
         "x*y=k closed form, k-invariant, monotonicity, fee separation, inverse, haircut capacity, water-filling caps, and blended-price improvement.",
     },
@@ -310,9 +310,16 @@ export function buildValidationSummary(): ValidationSummary {
   };
 }
 
+let validationCache: { at: number; value: number | null } | null = null;
+
 export function liveValidationErrorBps(): number | null {
+  if (validationCache && Date.now() - validationCache.at < 60_000) {
+    return validationCache.value;
+  }
   const summary = buildValidationSummary();
-  return Number.isFinite(summary.policyMedianAbsErrorBps)
+  const value = Number.isFinite(summary.policyMedianAbsErrorBps)
     ? summary.policyMedianAbsErrorBps
     : null;
+  validationCache = { at: Date.now(), value };
+  return value;
 }
