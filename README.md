@@ -238,7 +238,7 @@ Every call is server-side and goes through one rate-limited client: a 5 rps toke
 
 ## How Solana is used
 
-1. **Wallet connect + signed memo.** Phantom, Solflare or Backpack. The exact memo text is signed with ed25519. The server recomputes the SHA-256 hash, verifies the detached signature against the signer's public key, and only then writes the decision log. If the memo text changes, the old signature no longer verifies.
+1. **Wallet connect + signed memo.** Phantom, Solflare or Backpack. The exact memo text is signed with ed25519. The server recomputes the SHA-256 hash, verifies the detached signature against the signer's public key, and only then writes the decision log. If the memo text changes, the old signature no longer verifies. No wallet extension? `npx tsx scripts/demo-sign.ts atlas-dao` generates an ephemeral keypair, signs, verifies, and shows the tamper rejection.
 2. **RPC reconciliation.** `getBalance` and `getParsedTokenAccountsByOwner` are compared with CoinGecko wallet balances. The validation panel shows every row; unresolved tokens stay visible. The demo wallet reconciles **10/10 within 0.5%**.
 3. **Jupiter quote validation.** A live executable quote is compared with the model at policy sizes. The panel says “live” only when the quote succeeds. The demo has **18 recorded quotes** across SOL, WIF and TRUMP with a **22.7 bps** median absolute error at policy sizes. The validation page also has a button for a fresh quote.
 
