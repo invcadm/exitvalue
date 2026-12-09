@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">ExitValue system map</title>
+  <desc id="desc">An isometric three-layer stack: data, risk engine, and cockpit, all fed by one snapshot.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7F3E9"/>
+      <stop offset="1" stop-color="#EDE6D6"/>
+    </linearGradient>
+    <linearGradient id="dataTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#254A7A"/>
+      <stop offset="1" stop-color="#12233F"/>
+    </linearGradient>
+    <linearGradient id="engineTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4D7BFF"/>
+      <stop offset="1" stop-color="#1B4DFF"/>
+    </linearGradient>
+    <linearGradient id="cockpitTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF8A57"/>
+      <stop offset="1" stop-color="#FF5A1F"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#0B1220" flood-opacity="0.18"/>
+    </filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0B1220" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="660" rx="28" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="658.5" rx="27.25" fill="none" stroke="#D8CFBC" stroke-width="1.5"/>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#6B6F76">
+    <text x="72" y="76" font-size="12" letter-spacing="3">SYSTEM MAP / 01</text>
+    <text x="72" y="644" font-size="11" letter-spacing="2.6">READ-ONLY · NO CUSTODY · NO TRANSACTIONS</text>
+  </g>
+
+  <g font-family="Georgia, 'Times New Roman', serif" fill="#0B1220">
+    <text x="72" y="138" font-size="46" letter-spacing="-1.8">One snapshot.</text>
+    <text x="72" y="188" font-size="46" letter-spacing="-1.8">Three layers.</text>
+  </g>
+  <text x="74" y="222" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#6B6F76">
+    Every visible number is recomputed
+  </text>
+  <text x="74" y="244" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#6B6F76">
+    from the same committed snapshot.
+  </text>
+  <text x="74" y="266" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#6B6F76">
+    No pre-baked risk results.
+  </text>
+
+  <!-- isometric stack + labels -->
+  <g transform="translate(130 0)">
+  <g filter="url(#shadow)">
+    <!-- data layer -->
+    <g>
+      <polygon points="390,425 520,500 390,575 260,500" fill="url(#dataTop)"/>
+      <polygon points="260,500 390,575 390,621 260,546" fill="#0E1C32"/>
+      <polygon points="390,575 520,500 520,546 390,621" fill="#16305C"/>
+      <polygon points="390,425 520,500 390,575 260,500" fill="none" stroke="#6F94C4" stroke-opacity="0.55"/>
+    </g>
+    <!-- engine layer -->
+    <g>
+      <polygon points="390,285 520,360 390,435 260,360" fill="url(#engineTop)"/>
+      <polygon points="260,360 390,435 390,481 260,406" fill="#1236C4"/>
+      <polygon points="390,435 520,360 520,406 390,481" fill="#1B4DFF"/>
+      <polygon points="390,285 520,360 390,435 260,360" fill="none" stroke="#9DB6FF" stroke-opacity="0.8"/>
+    </g>
+    <!-- cockpit layer -->
+    <g>
+      <polygon points="390,145 520,220 390,295 260,220" fill="url(#cockpitTop)"/>
+      <polygon points="260,220 390,295 390,341 260,266" fill="#D9430F"/>
+      <polygon points="390,295 520,220 520,266 390,341" fill="#FF5A1F"/>
+      <polygon points="390,145 520,220 390,295 260,220" fill="none" stroke="#FFC0A3" stroke-opacity="0.85"/>
+    </g>
+  </g>
+
+  <!-- exploded guides -->
+  <g stroke="#0B1220" stroke-opacity="0.22" stroke-dasharray="3 6">
+    <line x1="390" y1="341" x2="390" y2="425"/>
+    <line x1="390" y1="481" x2="390" y2="565"/>
+  </g>
+  <!-- connectors to labels -->
+  <g stroke="#0B1220" stroke-opacity="0.18">
+    <path d="M520 220 H612" fill="none"/>
+    <path d="M520 360 H612" fill="none"/>
+    <path d="M520 500 H612" fill="none"/>
+  </g>
+  <g fill="#0B1220">
+    <circle cx="612" cy="220" r="4"/>
+    <circle cx="612" cy="360" r="4"/>
+    <circle cx="612" cy="500" r="4"/>
+  </g>
+
+  <!-- labels -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <g>
+      <text x="638" y="204" font-size="11" letter-spacing="2.4" fill="#FF5A1F">03 / COCKPIT</text>
+      <text x="638" y="234" font-family="Georgia, 'Times New Roman', serif" font-size="25" fill="#0B1220">Dashboard, stress, memo</text>
+      <text x="638" y="258" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" fill="#6B6F76">Marked vs realizable, explicit shocks, signed decisions.</text>
+      <g font-size="10" letter-spacing="1">
+        <rect x="638" y="274" width="72" height="24" rx="12" fill="#FFFFFF" stroke="#E0D8C8"/>
+        <text x="674" y="290" text-anchor="middle" fill="#0B1220">1d / 7d / 30d</text>
+        <rect x="718" y="274" width="58" height="24" rx="12" fill="#FFFFFF" stroke="#E0D8C8"/>
+        <text x="747" y="290" text-anchor="middle" fill="#0B1220">VaR95</text>
+        <rect x="784" y="274" width="76" height="24" rx="12" fill="#FFFFFF" stroke="#E0D8C8"/>
+        <text x="822" y="290" text-anchor="middle" fill="#0B1220">p10–p90</text>
+      </g>
+    </g>
+
+    <g>
+      <text x="638" y="344" font-size="11" letter-spacing="2.4" fill="#1B4DFF">02 / RISK ENGINE</text>
+      <text x="638" y="374" font-family="Georgia, 'Times New Roman', serif" font-size="25" fill="#0B1220">Depth, exits, runway</text>
+      <text x="638" y="398" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" fill="#6B6F76">Constant-product depth, water-filled allocation, historical risk.</text>
+      <g font-size="10" letter-spacing="1">
+        <rect x="638" y="414" width="86" height="24" rx="12" fill="#FFFFFF" stroke="#E0D8C8"/>
+        <text x="681" y="430" text-anchor="middle" fill="#0B1220">x·y = k</text>
+        <rect x="732" y="414" width="86" height="24" rx="12" fill="#FFFFFF" stroke="#E0D8C8"/>
+        <text x="775" y="430" text-anchor="middle" fill="#0B1220">bootstrap</text>
+        <rect x="826" y="414" width="82" height="24" rx="12" fill="#FFFFFF" stroke="#E0D8C8"/>
+        <text x="867" y="430" text-anchor="middle" fill="#0B1220">verdict</text>
+      </g>
+    </g>
+
+    <g>
+      <text x="638" y="484" font-size="11" letter-spacing="2.4" fill="#254A7A">01 / DATA</text>
+      <text x="638" y="514" font-family="Georgia, 'Times New Roman', serif" font-size="25" fill="#0B1220">One trusted snapshot</text>
+      <text x="638" y="538" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" fill="#6B6F76">CoinGecko Onchain, Solana RPC, Jupiter quotes, SQLite.</text>
+      <g font-size="10" letter-spacing="1">
+        <rect x="638" y="554" width="88" height="24" rx="12" fill="#FFFFFF" stroke="#E0D8C8"/>
+        <text x="682" y="570" text-anchor="middle" fill="#0B1220">CoinGecko</text>
+        <rect x="734" y="554" width="70" height="24" rx="12" fill="#FFFFFF" stroke="#E0D8C8"/>
+        <text x="769" y="570" text-anchor="middle" fill="#0B1220">Solana</text>
+        <rect x="812" y="554" width="70" height="24" rx="12" fill="#FFFFFF" stroke="#E0D8C8"/>
+        <text x="847" y="570" text-anchor="middle" fill="#0B1220">Jupiter</text>
+      </g>
+    </g>
+  </g>
+  </g>
+</svg>

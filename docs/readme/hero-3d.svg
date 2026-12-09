@@ -1,0 +1,264 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760" role="img" aria-labelledby="title desc">
+  <title id="title">ExitValue — marked value versus realizable value</title>
+  <desc id="desc">A 3D isometric treasury vault holding $12.40M in tokens, connected by a thin exit channel to a narrow liquidity funnel that can pass only $1.05M today.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F8F4EA"/>
+      <stop offset="0.55" stop-color="#F1EBDE"/>
+      <stop offset="1" stop-color="#E8E0CF"/>
+    </linearGradient>
+    <radialGradient id="blueGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#1B4DFF" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#1B4DFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orangeGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF5A1F" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#FF5A1F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="vaultTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.78"/>
+      <stop offset="1" stop-color="#BFD0EE" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="vaultLeft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#DCE8FF" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#8FA8D6" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="vaultRight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.44"/>
+      <stop offset="1" stop-color="#7693C9" stop-opacity="0.13"/>
+    </linearGradient>
+    <linearGradient id="funnel" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#4D7BFF" stop-opacity="0.78"/>
+      <stop offset="0.55" stop-color="#1B4DFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#0E2B99" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="funnelSide" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7C9BFF" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#1236C4" stop-opacity="0.72"/>
+    </linearGradient>
+    <linearGradient id="goldSide" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD37A"/>
+      <stop offset="1" stop-color="#E08B16"/>
+    </linearGradient>
+    <linearGradient id="goldTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE5A8"/>
+      <stop offset="1" stop-color="#FFB43D"/>
+    </linearGradient>
+    <linearGradient id="blueSide" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#88A4FF"/>
+      <stop offset="1" stop-color="#1B4DFF"/>
+    </linearGradient>
+    <linearGradient id="blueTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C9D6FF"/>
+      <stop offset="1" stop-color="#4D7BFF"/>
+    </linearGradient>
+    <linearGradient id="orangeSide" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF9A6A"/>
+      <stop offset="1" stop-color="#D9430F"/>
+    </linearGradient>
+    <linearGradient id="orangeTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFC7AE"/>
+      <stop offset="1" stop-color="#FF5A1F"/>
+    </linearGradient>
+    <linearGradient id="tray" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#D6CBB6" stop-opacity="0.55"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#0B1220" flood-opacity="0.22"/>
+    </filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0B1220" flood-opacity="0.16"/>
+    </filter>
+    <filter id="blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <pattern id="isoGrid" width="72" height="42" patternUnits="userSpaceOnUse">
+      <path d="M0 21 L36 0 L72 21 L36 42 Z" fill="none" stroke="#0B1220" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+
+    <g id="coinGold">
+      <path d="M-30 0 L-30 -9 A30 12 0 0 1 30 -9 L30 0 A30 12 0 0 1 -30 0 Z" fill="url(#goldSide)"/>
+      <ellipse cx="0" cy="-9" rx="30" ry="12" fill="url(#goldTop)" stroke="#C77B0A" stroke-opacity="0.35"/>
+      <ellipse cx="0" cy="-9" rx="18" ry="7" fill="none" stroke="#FFF0C4" stroke-opacity="0.65"/>
+    </g>
+    <g id="coinBlue">
+      <path d="M-30 0 L-30 -9 A30 12 0 0 1 30 -9 L30 0 A30 12 0 0 1 -30 0 Z" fill="url(#blueSide)"/>
+      <ellipse cx="0" cy="-9" rx="30" ry="12" fill="url(#blueTop)" stroke="#1236C4" stroke-opacity="0.4"/>
+      <ellipse cx="0" cy="-9" rx="18" ry="7" fill="none" stroke="#E4EAFF" stroke-opacity="0.72"/>
+    </g>
+    <g id="coinOrange">
+      <path d="M-22 0 L-22 -8 A22 9 0 0 1 22 -8 L22 0 A22 9 0 0 1 -22 0 Z" fill="url(#orangeSide)"/>
+      <ellipse cx="0" cy="-8" rx="22" ry="9" fill="url(#orangeTop)" stroke="#C43C0B" stroke-opacity="0.4"/>
+      <ellipse cx="0" cy="-8" rx="12" ry="5" fill="none" stroke="#FFE1D5" stroke-opacity="0.7"/>
+    </g>
+  </defs>
+
+  <rect width="1600" height="760" fill="url(#bg)"/>
+  <rect width="1600" height="760" fill="url(#isoGrid)"/>
+  <circle cx="420" cy="400" r="430" fill="url(#blueGlow)"/>
+  <circle cx="1180" cy="390" r="380" fill="url(#orangeGlow)"/>
+
+  <!-- frame and heading -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <text x="64" y="66" font-size="12" letter-spacing="3" fill="#6B6F76">EXITVALUE / SOLANA TREASURY RISK</text>
+    <text x="1536" y="66" text-anchor="end" font-size="12" letter-spacing="3" fill="#6B6F76">READ-ONLY / 01</text>
+  </g>
+  <g font-family="Georgia, 'Times New Roman', serif" fill="#0B1220">
+    <text x="64" y="130" font-size="38" letter-spacing="-1.2">Marked is not a market.</text>
+  </g>
+  <text x="66" y="158" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#6B6F76">
+    The gap between the balance sheet and the exit is the risk.
+  </text>
+
+  <!-- marked value label -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <text x="170" y="220" font-size="11" letter-spacing="2.6" fill="#6B6F76">MARKED VALUE</text>
+    <text x="168" y="284" font-family="Georgia, 'Times New Roman', serif" font-size="62" letter-spacing="-2" fill="#0B1220">$12.40M</text>
+    <text x="172" y="310" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" fill="#6B6F76">on the balance sheet</text>
+  </g>
+  <path d="M172 322 C174 366 210 392 252 398" fill="none" stroke="#0B1220" stroke-opacity="0.18" stroke-dasharray="3 6"/>
+
+  <!-- realizable value label -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <text x="1428" y="88" text-anchor="end" font-size="11" letter-spacing="2.6" fill="#6B6F76">REALIZABLE TODAY</text>
+    <text x="1432" y="152" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="62" letter-spacing="-2" fill="#FF5A1F">$1.05M</text>
+    <text x="1428" y="176" text-anchor="end" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" fill="#6B6F76">through the pools, at a policy cap</text>
+  </g>
+  <path d="M1428 186 C1424 210 1400 226 1372 238" fill="none" stroke="#FF5A1F" stroke-opacity="0.35" stroke-dasharray="3 6"/>
+
+  <!-- vault shadow -->
+  <ellipse cx="430" cy="676" rx="270" ry="34" fill="#0B1220" fill-opacity="0.16" filter="url(#blur)"/>
+
+  <!-- vault glass shell (back) -->
+  <g filter="url(#shadow)">
+    <polygon points="430,318 630,432 430,546 230,432" fill="url(#vaultTop)"/>
+    <polygon points="230,432 430,546 430,682 230,568" fill="url(#vaultLeft)"/>
+    <polygon points="430,546 630,432 630,568 430,682" fill="url(#vaultRight)"/>
+  </g>
+
+  <!-- coins inside the vault -->
+  <g>
+    <use href="#coinOrange" x="330" y="610"/>
+    <use href="#coinOrange" x="330" y="596"/>
+    <use href="#coinOrange" x="330" y="582"/>
+    <use href="#coinOrange" x="330" y="568"/>
+
+    <use href="#coinGold" x="420" y="620"/>
+    <use href="#coinGold" x="420" y="606"/>
+    <use href="#coinGold" x="420" y="592"/>
+    <use href="#coinGold" x="420" y="578"/>
+    <use href="#coinGold" x="420" y="564"/>
+    <use href="#coinGold" x="420" y="550"/>
+    <use href="#coinGold" x="420" y="536"/>
+
+    <use href="#coinBlue" x="510" y="612"/>
+    <use href="#coinBlue" x="510" y="598"/>
+    <use href="#coinBlue" x="510" y="584"/>
+    <use href="#coinBlue" x="510" y="570"/>
+
+    <use href="#coinGold" x="588" y="600"/>
+    <use href="#coinGold" x="588" y="586"/>
+    <use href="#coinGold" x="588" y="572"/>
+
+    <use href="#coinOrange" x="366" y="636"/>
+    <use href="#coinBlue" x="464" y="638"/>
+    <use href="#coinGold" x="548" y="632"/>
+  </g>
+
+  <!-- vault glass shell (front tint + edges) -->
+  <g>
+    <polygon points="430,318 630,432 430,546 230,432" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="2"/>
+    <polygon points="230,432 430,546 430,682 230,568" fill="#DCE8FF" fill-opacity="0.1" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2"/>
+    <polygon points="430,546 630,432 630,568 430,682" fill="#FFFFFF" fill-opacity="0.07" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2"/>
+    <path d="M430 318 L430 546 M230 432 L430 546 L630 432" fill="none" stroke="#0B1220" stroke-opacity="0.18" stroke-width="1.4"/>
+    <path d="M254 444 L254 552" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="3" stroke-linecap="round"/>
+    <path d="M446 566 L446 650" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- vault label plate -->
+  <g filter="url(#soft)">
+    <rect x="330" y="696" width="200" height="34" rx="17" fill="#0B1220"/>
+    <text x="430" y="718" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="2.2" fill="#F8F4EA">TREASURY / 8 HOLDINGS</text>
+  </g>
+
+  <!-- exit flow -->
+  <path d="M632 480 C730 470 790 414 866 388" fill="none" stroke="#FF5A1F" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 12"/>
+  <path d="M854 376 L872 386 L856 398" fill="none" stroke="#FF5A1F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="690" y="438" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="2" fill="#D9430F">EXIT LIQUIDITY</text>
+
+  <!-- funnel shadow -->
+  <ellipse cx="1166" cy="678" rx="210" ry="30" fill="#0B1220" fill-opacity="0.14" filter="url(#blur)"/>
+
+  <!-- funnel glass shell -->
+  <g filter="url(#shadow)">
+    <polygon points="950,300 1160,182 1370,300 1160,418" fill="#0B1220" fill-opacity="0.06"/>
+    <polygon points="950,300 1160,418 1160,486 1096,452 1096,392 950,300" fill="url(#funnelSide)" opacity="0.7"/>
+    <polygon points="1160,418 1370,300 1370,392 1228,452 1160,486" fill="url(#funnel)" opacity="0.72"/>
+    <polygon points="1096,392 1160,452 1228,392 1160,486" fill="#0E2B99" fill-opacity="0.85"/>
+  </g>
+
+  <!-- coins queued above the funnel -->
+  <g>
+    <use href="#coinGold" x="1040" y="254"/>
+    <use href="#coinGold" x="1040" y="240"/>
+    <use href="#coinBlue" x="1116" y="246"/>
+    <use href="#coinBlue" x="1116" y="232"/>
+    <use href="#coinOrange" x="1190" y="252"/>
+    <use href="#coinOrange" x="1190" y="238"/>
+    <use href="#coinGold" x="1262" y="260"/>
+    <use href="#coinGold" x="1262" y="246"/>
+    <use href="#coinGold" x="1262" y="232"/>
+  </g>
+
+  <!-- coins inside and below the funnel -->
+  <g>
+    <use href="#coinOrange" x="1160" y="352" transform="rotate(-8 1160 352)"/>
+    <use href="#coinBlue" x="1148" y="398" transform="rotate(10 1148 398)"/>
+    <use href="#coinGold" x="1168" y="442" transform="rotate(-4 1168 442)"/>
+    <use href="#coinGold" x="1162" y="512"/>
+    <use href="#coinOrange" x="1162" y="540"/>
+  </g>
+
+  <!-- funnel rim -->
+  <g>
+    <polygon points="950,300 1160,182 1370,300 1160,418" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="2.5"/>
+    <polygon points="1096,392 1160,452 1228,392 1160,486" fill="none" stroke="#9DB6FF" stroke-opacity="0.8" stroke-width="2"/>
+    <path d="M950 300 L1096 392 M1370 300 L1228 392 M1160 418 L1160 486" stroke="#0B1220" stroke-opacity="0.22" stroke-width="1.2"/>
+    <path d="M996 330 L1060 390" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- realizable tray -->
+  <g filter="url(#soft)">
+    <ellipse cx="1162" cy="604" rx="120" ry="26" fill="#0B1220" fill-opacity="0.12"/>
+    <path d="M1042 584 L1162 650 L1282 584 L1282 604 L1162 670 L1042 604 Z" fill="url(#tray)" stroke="#CFC4AE" stroke-width="1.5"/>
+    <ellipse cx="1162" cy="584" rx="120" ry="30" fill="#FFFFFF" fill-opacity="0.45" stroke="#CFC4AE" stroke-width="1.5"/>
+  </g>
+
+  <!-- blocked coins / friction -->
+  <g opacity="0.9">
+    <path d="M900 236 C934 208 972 202 1002 210" fill="none" stroke="#FF5A1F" stroke-opacity="0.45" stroke-dasharray="4 7"/>
+    <circle cx="1006" cy="212" r="8" fill="none" stroke="#FF5A1F" stroke-width="2"/>
+    <path d="M940 196 L964 220 M964 196 L940 220" stroke="#FF5A1F" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+  </g>
+
+  <!-- small metric ticks -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#6B6F76">
+    <text x="654" y="524" font-size="9" letter-spacing="1.8">PARTICIPATION CAP</text>
+    <text x="654" y="542" font-size="13" fill="#0B1220">5% OF HOURLY VOLUME</text>
+  </g>
+
+  <!-- bottom statement -->
+  <g>
+    <text x="800" y="708" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="27" letter-spacing="-0.8" fill="#0B1220">The gap is the risk.</text>
+    <text x="800" y="734" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="2.2" fill="#6B6F76">1D $1.05M · 7D $3.12M · HAIRCUT 91.5% · RUNWAY p50 2.1 MO</text>
+  </g>
+
+  <!-- corner marks -->
+  <g stroke="#0B1220" stroke-opacity="0.25" stroke-width="1.4">
+    <path d="M48 48 L48 76 M48 48 L76 48"/>
+    <path d="M1552 48 L1552 76 M1552 48 L1524 48"/>
+    <path d="M48 712 L48 684 M48 712 L76 712"/>
+    <path d="M1552 712 L1552 684 M1552 712 L1524 712"/>
+  </g>
+</svg>
