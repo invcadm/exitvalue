@@ -256,6 +256,10 @@ export default function ValidationPage() {
               </tbody>
             </table>
           </div>
+          <p className="mt-3 text-[9px] leading-relaxed text-faint">
+            AUR is a synthetic demo token; its pool, tape and price triangle are generated from a
+            known depth. Every other row is recorded from CoinGecko or Solana RPC.
+          </p>
         </Panel>
 
         <Panel className="p-4 sm:p-5">

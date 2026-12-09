@@ -275,8 +275,8 @@ export function buildValidationSummary(): ValidationSummary {
       id: "golden",
       title: "Golden snapshot",
       status: "pass",
-      headline: `${demo.tokens.length} token books, ${quotes.length} quotes`,
-      detail: `Recorded ${demo.meta.generatedAt}. The app recomputes every displayed risk number from this snapshot; no risk result is pre-baked.`,
+      headline: `${demo.tokens.length} token books (${demo.tokens.length - 1} recorded + 1 synthetic), ${quotes.length} quotes`,
+      detail: `Recorded ${demo.meta.generatedAt}. The app recomputes every displayed risk number from this snapshot; no risk result is pre-baked. AUR is a synthetic demo token; the rest are CoinGecko/RPC recordings.`,
     },
   ];
 
