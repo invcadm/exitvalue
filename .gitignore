@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# next
+/.next/
+/out/
+next-env.d.ts
+
+# production
+/build
+
+# local env and keys
+.env
+.env.*
+!.env.example
+
+# sqlite
+data/*.db
+data/*.db-shm
+data/*.db-wal
+
+# probe / scratch
+.probe/
+/tsconfig.tsbuildinfo
+.DS_Store
+*.pem

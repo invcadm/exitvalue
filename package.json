@@ -1,0 +1,54 @@
+{
+  "name": "exitvalue",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Treasury exit-risk cockpit: marked value vs what the market can actually absorb.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "fixtures": "tsx scripts/build-fixtures.ts",
+    "validate": "tsx scripts/validate.ts",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "check": "npm run test && npm run typecheck"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.99.0",
+    "@tanstack/react-query": "^5.90.5",
+    "better-sqlite3": "^12.4.1",
+    "bs58": "^6.0.0",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "^0.468.0",
+    "next": "15.5.29",
+    "p-limit": "^7.1.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "recharts": "^3.11.3",
+    "tweetnacl": "^1.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "@tailwindcss/postcss": "^4",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.29",
+    "tailwindcss": "^4",
+    "tsx": "^4.20.6",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "postcss": "^8.5.34"
+  }
+}
