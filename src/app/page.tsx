@@ -63,8 +63,8 @@ export default function HomePage() {
           <h1 className="mt-7 max-w-[820px] font-display text-[44px] leading-[0.95] tracking-[-0.055em] sm:text-[64px] lg:text-[78px]">
             The market only pays
             <br />
-            for what it can
-            <span className="relative ml-2 inline-block text-orange">
+            for what it can{" "}
+            <span className="relative inline-block text-orange">
               absorb.
               <svg
                 viewBox="0 0 240 12"
