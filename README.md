@@ -1,8 +1,8 @@
 <div align="center">
-  <img src="docs/readme/hero-3d.svg" alt="3D illustration of a $12.40M treasury vault feeding a narrow liquidity funnel that can pass only $1.05M today" width="100%" />
+  <img src="docs/readme/hero-3d.svg" alt="3D illustration of a $12.40M treasury vault feeding a narrow liquidity funnel that can pass only $1.07M today" width="100%" />
   <br />
   <h1>ExitValue</h1>
-  <p><strong>Your treasury says $12.4M. The market says $1.05M today.</strong></p>
+  <p><strong>Your treasury says $12.4M. The market says $1.07M today.</strong></p>
   <p>A read-only exit-risk cockpit for Solana treasuries.<br />It prices what can actually leave the pools — not just what the balance sheet marks.</p>
   <p>
     <img alt="Next.js 15" src="https://img.shields.io/badge/Next.js-15-0B1220?style=flat-square&logo=nextdotjs&logoColor=white" />
@@ -10,6 +10,7 @@
     <img alt="CoinGecko Onchain" src="https://img.shields.io/badge/data-CoinGecko%20Onchain-8DC63F?style=flat-square" />
     <img alt="Solana" src="https://img.shields.io/badge/chain-Solana-0B1220?style=flat-square&logo=solana&logoColor=14F195" />
     <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-FF5A1F?style=flat-square" />
+    <a href="docs/video/exitvalue-demo.mp4"><img alt="Watch the 70-second demo" src="https://img.shields.io/badge/demo-70--second%20walkthrough-1B4DFF?style=flat-square" /></a>
   </p>
   <p><sub>Built for the Trading &amp; Financial Markets track of the Long Tail hackathon.</sub></p>
 </div>
@@ -23,13 +24,13 @@
 
 A treasury dashboard usually multiplies **tokens × price**. That is a mark, not a market.
 
-A **$12.4M** position can still raise only **$1.05M today**, because most of it does not fit through the pools at a sane participation rate. The rest is exit risk: price impact, fees, queue time, and the difference between a paper value and a bid.
+A **$12.4M** position can still raise only **$1.07M today**, because most of it does not fit through the pools at a sane participation rate. The rest is exit risk: price impact, fees, queue time, and the difference between a paper value and a bid.
 
 **ExitValue makes that gap the product.**
 
 | Marked value | Realizable today | The gap |
 | ---: | ---: | ---: |
-| **$12.40M** | **$1.05M** | **91.5%** |
+| **$12.40M** | **$1.07M** | **91.4%** |
 
 ## What it answers
 
@@ -42,6 +43,11 @@ A **$12.4M** position can still raise only **$1.05M today**, because most of it 
 Every number is recomputed from the same snapshot. No pre-baked risk results.
 
 ## See it
+
+<div align="center">
+  <a href="docs/video/exitvalue-demo.mp4"><img src="docs/video/poster.png" alt="Watch the 70-second ExitValue demo" width="86%" /></a>
+  <p><sub><strong>▶ Watch the 70-second demo</strong> — captioned, 1080p, no voiceover.</sub></p>
+</div>
 
 <table>
   <tr>
@@ -62,7 +68,7 @@ Every number is recomputed from the same snapshot. No pre-baked risk results.
   </tr>
 </table>
 
-**Try the narrative demo:** Atlas DAO — 62% in its own long-tail token, **$1.05M** realizable on **$12.40M** marked, verdict **RED**.
+**Try the narrative demo:** Atlas DAO — 62% in its own long-tail token, **$1.07M** realizable on **$12.40M** marked, verdict **RED**.
 
 ## Quickstart
 
@@ -173,9 +179,10 @@ Next.js 15 · React 19 · TypeScript · Tailwind CSS · Recharts · Drizzle + SQ
 
 ## Docs
 
+- [70-second demo video](docs/video/exitvalue-demo.mp4)
 - [Validation report](validation-report.md)
-- [Demo script](DEMO.md)
-- [Submission notes](SUBMISSION.md)
+- [Demo script and shot list](DEMO.md)
+- [Submission pack](SUBMISSION.md)
 - In-app methodology at `/methodology`
 
 ## License

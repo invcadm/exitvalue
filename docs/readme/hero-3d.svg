@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760" role="img" aria-labelledby="title desc">
   <title id="title">ExitValue — marked value versus realizable value</title>
-  <desc id="desc">A 3D isometric treasury vault holding $12.40M in tokens, connected by a thin exit channel to a narrow liquidity funnel that can pass only $1.05M today.</desc>
+  <desc id="desc">A 3D isometric treasury vault holding $12.40M in tokens, connected by a thin exit channel to a narrow liquidity funnel that can pass only $1.07M today.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#F8F4EA"/>
@@ -122,7 +122,7 @@
   <!-- realizable value label -->
   <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
     <text x="1428" y="88" text-anchor="end" font-size="11" letter-spacing="2.6" fill="#6B6F76">REALIZABLE TODAY</text>
-    <text x="1432" y="152" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="62" letter-spacing="-2" fill="#FF5A1F">$1.05M</text>
+    <text x="1432" y="152" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="62" letter-spacing="-2" fill="#FF5A1F">$1.07M</text>
     <text x="1428" y="176" text-anchor="end" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" fill="#6B6F76">through the pools, at a policy cap</text>
   </g>
   <path d="M1428 186 C1424 210 1400 226 1372 238" fill="none" stroke="#FF5A1F" stroke-opacity="0.35" stroke-dasharray="3 6"/>
@@ -251,7 +251,7 @@
   <!-- bottom statement -->
   <g>
     <text x="800" y="708" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="27" letter-spacing="-0.8" fill="#0B1220">The gap is the risk.</text>
-    <text x="800" y="734" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="2.2" fill="#6B6F76">1D $1.05M · 7D $3.12M · HAIRCUT 91.5% · RUNWAY p50 2.1 MO</text>
+    <text x="800" y="734" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="2.2" fill="#6B6F76">1D $1.07M · 7D $3.12M · NOT EXITABLE 91.4% · RUNWAY p50 3.0 MO</text>
   </g>
 
   <!-- corner marks -->

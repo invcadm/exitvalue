@@ -32,6 +32,10 @@ data/*.db-wal
 .DS_Store
 *.pem
 
+# demo video intermediates
+docs/video/frames/
+docs/video/build/
+
 # local reference-site captures (not redistributed)
 docs/reference/
 

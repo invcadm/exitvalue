@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "ExitValue — marked value vs exit value",
     description:
-      "Your treasury screen says $12.4M. The market says you can exit $1.05M today. ExitValue shows both.",
+      "Your treasury screen says $12.4M. The market says you can exit $1.07M today. ExitValue shows both.",
     type: "website",
   },
   icons: {

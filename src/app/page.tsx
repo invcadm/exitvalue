@@ -249,7 +249,7 @@ export default function HomePage() {
             </p>
             <p>
               A $12.4M treasury can be 62% in one token, 38% of that token&apos;s main pool, and still
-              raise only $1.05M in a day at a sane participation rate. That is not a spreadsheet
+              raise only $1.07M in a day at a sane participation rate. That is not a spreadsheet
               error. It is the shape of the liquidity.
             </p>
             <p className="border-l-2 border-accent pl-4 text-[15px] italic text-ink">

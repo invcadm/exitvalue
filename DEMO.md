@@ -1,108 +1,84 @@
-# ExitValue — 3-minute demo script
+# ExitValue — 70-second demo video
 
-**Target length:** 2:50. **Format:** 1440×900 browser capture, light mode, no bookmarks bar.
-**Pre-flight:** `npm run dev`; open `http://localhost:3000`; have Phantom installed and a funded/empty wallet connected (signing a message costs nothing).
-
----
-
-## 0:00–0:18 — The gap
-
-**Screen:** landing hero.
-
-**Say:**
-> "Your treasury screen says $12.4 million. The market says you can exit about $1.05 million today. ExitValue shows both numbers, and then makes you defend the difference."
-
-Point at the floating 1-day exit card (`$1.05M`), the AUR card (`$7.69M`), the own-pool-share card (`38.1%`), and the red verdict card.
+**File:** [`docs/video/exitvalue-demo.mp4`](docs/video/exitvalue-demo.mp4)
+**Poster:** [`docs/video/poster.png`](docs/video/poster.png)
+**Format:** 1920×1080 · 30 fps · H.264 · 70.6 s · no voiceover
+**Style:** captioned product walkthrough, motion from zoom/pan over 1080p captures
 
 ---
 
-## 0:18–0:50 — The dashboard
+## Story
 
-**Action:** click **Open the Atlas DAO cockpit**.
+The video makes one argument:
 
-**Say:**
-> "Atlas DAO holds $12.4 million. 62% is in its own token. The position is 38% of that token's main pool. At a 5% participation cap, one day of exit is $1.05 million — 8.7% of marked value. The other 91% is capacity, not a fee."
+> A treasury balance is a mark. The market pays for what it can absorb.
+> ExitValue shows both numbers, then makes you defend the difference.
 
-Scroll to the horizon ladder and the per-token table. Point at **Exit half 11.0d** for AUR and the **red** flags for WIF/BONK pool share.
+No claim in the video is pre-baked. The screen values come from the committed CoinGecko snapshot used by the app.
 
----
+## Shot list
 
-## 0:50–1:20 — The liquidity map
+| Time | Visual | Caption |
+| --- | --- | --- |
+| 0:00–0:05 | 3D hero: vault → liquidity funnel | — |
+| 0:05–0:11 | Problem card | — |
+| 0:11–0:17 | Landing page | One snapshot. Every number recomputed. |
+| 0:17–0:26 | Atlas dashboard | Atlas DAO: $12.40M marked. $1.07M realizable today. / 91.4% does not fit through the pools in one day. |
+| 0:26–0:34 | Waterfall + concentration | The haircut is capacity first: not exitable. / Then price impact, pool fees, priority, and time. |
+| 0:34–0:42 | Liquidity map | Water-filled across pools under a 5% participation cap. |
+| 0:42–0:49 | Stress lab | Explicit shocks, not probabilities. What breaks the runway? |
+| 0:49–0:56 | Validation | Jupiter, Solana RPC, price triangles. 0 failures, 1 honest warning. |
+| 0:56–1:04 | Signed memo | Sign the exact memo. ed25519 verified. An audit receipt, not a trade. |
+| 1:04–1:10 | Close card | — |
 
-**Action:** click **Liquidity map**.
+## Full caption track
 
-**Say:**
-> "This is the market. Each bar is a pool; the orange marker is the size that reaches a 5% all-in haircut. The curve is the model with no policy cap. The route on the right is the policy: water-filled across pools under the 5% participation cap."
+```
+One snapshot. Every number recomputed.
+Atlas DAO: $12.40M marked. $1.07M realizable today.
+91.4% does not fit through the pools in one day.
+The haircut is capacity first: not exitable.
+Then price impact, pool fees, priority, and time.
+Water-filled across pools under a 5% participation cap.
+Explicit shocks, not probabilities. What breaks the runway?
+Jupiter, Solana RPC, price triangles. 0 failures, 1 honest warning.
+Sign the exact memo. ed25519 verified. An audit receipt, not a trade.
+```
 
-Change the notional to `$500,000`, horizon to `7d`. Point at the changed allocation and haircut.
+The captions are burned in. The video is intentionally silent; the cards and subtitles carry the argument without a synthetic voiceover.
 
-> "At 5% participation, half the AUR position takes 11 days. The full position takes 22."
+## Source assets
 
----
+| Asset | Path |
+| --- | --- |
+| Final cut | `docs/video/exitvalue-demo.mp4` |
+| Poster / thumbnail | `docs/video/poster.png` |
+| Caption track | `docs/video/captions.ass` |
+| Title / problem / close cards | `docs/video/cards/*.html` |
+| Bottom gradient overlay | `docs/video/assets/bottom-gradient.png` |
+| 1080p captures | `docs/video/frames/` (generated from the running app) |
 
-## 1:20–1:48 — Stress lab
+The frames are viewport captures from the production build at 1920×1080. The app must be running on `http://127.0.0.1:3002` and rendered with the committed snapshot.
 
-**Action:** click **Stress lab**. Drag **Long-tail drawdown** to `-60%`. Then **SOL price shock** to `-40%`.
+## Regenerate
 
-**Say:**
-> "The base deterministic runway is 7 months. A 60% drawdown in the long tail takes it to about 2 months. This is not a forecast; it is an explicit question: can the treasury still pay its burn?"
+1. `npm run build && npm run start -- -p 3002`
+2. Capture the 1080p frames listed in the shot list (landing, dashboard top, waterfall, liquidity, stress, validation, memo).
+3. Render the three cards at 1920×1080 from `docs/video/cards/*.html`.
+4. Assemble with FFmpeg: 30 fps, `libx264`, `yuv420p`, 0.6 s crossfades, then burn `captions.ass` and the bottom gradient.
+5. Verify with `ffprobe` that the result is 1920×1080, ~70.6 s, H.264, and that the poster and video links resolve from `README.md` and `SUBMISSION.md`.
 
-Point at the runway fan (p10/p50/p90) and the VaR contribution table.
+## QA checklist
 
-> "VaR95 is 9.4% of the treasury. The largest contributor is AUR, not because it is the biggest position, but because of its beta."
+- [x] 1080p, 30 fps, H.264, `yuv420p`
+- [x] 70.6 s, under the 3-minute submission limit
+- [x] Captions readable on light and dark scenes
+- [x] Poster is a separate 1920×1080 image
+- [x] No secrets, local paths, wallet keys, or `.env` content in any frame
+- [x] Values match the current committed snapshot
+- [x] Read-only disclaimer on the closing card
+- [x] Video file size under 20 MB
 
----
+## Backup plan
 
-## 1:48–2:18 — Validation
-
-**Action:** click **Validation**.
-
-**Say:**
-> "This is the part that matters for 'numbers right'. Eighteen live Jupiter quotes across SOL, WIF and TRUMP. Median absolute error at policy sizes: 26.5 basis points. Every point is on the chart; the large-size divergences are shown, not hidden."
-
-Point at the scatter and the table.
-
-> "Balance reconciliation: 10 of 10 within 0.5% against Solana RPC. Price triangle: 10 of 10. Tape coverage: 10 of 10. The report is generated by `npm run validate`."
-
-Briefly open the **methodology** page if time.
-
----
-
-## 2:18–2:45 — Sign the memo
-
-**Action:** click **Risk memo**. Scroll the canonical memo. Click **Connect wallet** (Phantom), then **Sign memo**.
-
-**Say:**
-> "The memo is the canonical text. The wallet signs the exact bytes with ed25519. The server recomputes the SHA-256, verifies the signature against the signer, and only then writes the decision log."
-
-Point at the green **Signature verified** and the decision log entry.
-
-> "No transaction, no custody, no program. The signature is an audit receipt for the memo text, not an approval to trade."
-
----
-
-## 2:45–3:00 — Close
-
-**Screen:** memo or dashboard.
-
-**Say:**
-> "ExitValue: the treasury cockpit that tells you what you can actually get out. Data by CoinGecko. Built on Solana. Read-only."
-
----
-
-## Backup plans
-
-- **No wallet extension:** use the memo page's Markdown/JSON export and show the verification test:
-  `npx tsx scripts/demo-sign.ts atlas-dao` (generates an ephemeral keypair, signs, verifies, and shows the tamper rejection). Do not claim it is Phantom.
-- **No network / no key:** the app runs on the committed snapshot by default. The demo never needs a key.
-- **Live wallet is slow:** use the preset **Top BONK holder**; it is a real public wallet snapshot with 10/10 RPC reconciliation.
-- **Jupiter rate limit:** the validation panel uses recorded quotes; it does not need live Jupiter during the demo.
-
-## Recording checklist
-
-- [ ] Browser at 100% zoom, 1440×900, bookmarks hidden.
-- [ ] `npm run dev` already warm; pages preloaded once.
-- [ ] Phantom on the correct network; no pending popups.
-- [ ] Close the assumptions drawer before the dashboard shot.
-- [ ] Record in one take if possible; cut dead air only.
-- [ ] Export ≤3:00, 1080p, public/unlisted.
+If the video cannot be uploaded or played, the same walkthrough exists in the app: open `/t/atlas-dao`, then visit `Liquidity map`, `Stress lab`, `Validation`, and `Risk memo`. The public repo also contains the poster and all screen captures, so reviewers can reproduce the video without a key.
