@@ -83,6 +83,15 @@ npm start
 
 Node 20+ is recommended (developed on Node 24). SQLite is bundled through `better-sqlite3`; no external database is needed.
 
+### Docker
+
+```bash
+docker compose up --build
+# http://localhost:3000
+```
+
+The compose file runs the snapshot demo and mounts `./data` for the decision log. For live mode, uncomment `COINGECKO_API_KEY` and `HELIUS_RPC_URL` in `docker-compose.yml` or pass them as environment variables. The image builds `better-sqlite3` on Debian bookworm and persists SQLite on the volume.
+
 ### Live mode
 
 ```env

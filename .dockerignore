@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+data
+.probe
+docs
+*.md
+!README.md
+tsconfig.tsbuildinfo

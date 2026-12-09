@@ -1,0 +1,17 @@
+services:
+  exitvalue:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # Snapshot mode: no key, no network. Remove this and provide the keys
+      # below for live wallet ingest.
+      USE_FIXTURES: "1"
+      # COINGECKO_API_KEY: ""
+      # COINGECKO_API_BASE: "https://pro-api.coingecko.com/api/v3"
+      # HELIUS_RPC_URL: ""
+      DATABASE_URL: "data/exitvalue.db"
+      NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
