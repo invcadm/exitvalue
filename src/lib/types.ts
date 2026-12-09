@@ -303,6 +303,7 @@ export type ValidationSummary = {
   tokenCards: {
     symbol: string;
     mint: string;
+    decimals: number;
     priceUsd: number;
     depthUsd: number;
     method: string;

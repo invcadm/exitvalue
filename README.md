@@ -228,7 +228,9 @@ Every call is server-side and goes through one rate-limited client: a 5 rps toke
 
 1. **Wallet connect + signed memo.** Phantom, Solflare or Backpack. The exact memo text is signed with ed25519. The server recomputes the SHA-256 hash, verifies the detached signature against the signer's public key, and only then writes the decision log. If the memo text changes, the old signature no longer verifies.
 2. **RPC reconciliation.** `getBalance` and `getParsedTokenAccountsByOwner` are compared with CoinGecko wallet balances. The validation panel shows every row; unresolved tokens stay visible. The demo wallet reconciles **10/10 within 0.5%**.
-3. **Jupiter quote validation.** A live executable quote is compared with the model at policy sizes. The panel says “live” only when the quote succeeds. The demo has **18 recorded quotes** across SOL, WIF and TRUMP with a **22.7 bps** median absolute error at policy sizes.
+3. **Jupiter quote validation.** A live executable quote is compared with the model at policy sizes. The panel says “live” only when the quote succeeds. The demo has **18 recorded quotes** across SOL, WIF and TRUMP with a **22.7 bps** median absolute error at policy sizes. The validation page also has a button for a fresh quote.
+
+![Live Jupiter check](docs/screenshots/validation-live.png)
 
 No transaction is built or sent. The signature is an audit receipt for the memo text, not an approval to trade.
 

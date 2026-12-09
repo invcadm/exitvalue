@@ -296,6 +296,7 @@ export function buildValidationSummary(): ValidationSummary {
       return {
         symbol: t.symbol,
         mint: t.mint,
+        decimals: token?.decimals ?? 9,
         priceUsd: t.priceUsd,
         depthUsd: t.depthUsd,
         method: t.method,

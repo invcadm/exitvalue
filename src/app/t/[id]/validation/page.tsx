@@ -8,6 +8,7 @@ import {
   FlaskConical,
   XCircle,
 } from "lucide-react";
+import { LiveJupiterCheck } from "@/components/treasury/live-jupiter-check";
 import { ValidationScatter } from "@/components/treasury/validation-scatter";
 import { DataRow, Flag, MiniBar, Panel, SectionTitle } from "@/components/ui";
 import { buildValidationSummary } from "@/lib/fixtures";
@@ -132,6 +133,16 @@ export default function ValidationPage() {
           the verdict turns amber if the policy-size median leaves it.
         </p>
       </Panel>
+
+      <LiveJupiterCheck
+        tokens={v.tokenCards.map((t) => ({
+          symbol: t.symbol,
+          mint: t.mint,
+          decimals: t.decimals,
+          priceUsd: t.priceUsd,
+          pools: t.pools,
+        }))}
+      />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel className="p-4 sm:p-5">
