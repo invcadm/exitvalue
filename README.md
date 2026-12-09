@@ -59,6 +59,9 @@ You can also paste any Solana address on the landing page in live mode.
 ### Risk memo
 ![Risk memo](docs/screenshots/memo.png)
 
+### Mobile
+![Mobile landing](docs/screenshots/mobile-landing.png)
+
 ---
 
 ## Quickstart
